@@ -1,8 +1,6 @@
-use crate::types::{AssetType, BodyResponse, MediaAsset};
+use crate::types::BodyResponse;
 use dialoguer::{Confirm, Input};
-use std::io;
 use std::{fs, path::PathBuf};
-use uuid::Uuid;
 
 pub fn get_path_value(path: &Option<PathBuf>, path_msg: &str) -> PathBuf {
     match path {
@@ -29,8 +27,24 @@ pub fn get_path_value(path: &Option<PathBuf>, path_msg: &str) -> PathBuf {
     }
 }
 
-pub fn get_media_result(title: &String) -> Result<BodyResponse, Box<dyn std::error::Error>> {
+pub fn get_media_result(
+    title: &String,
+    test: bool,
+) -> Result<BodyResponse, Box<dyn std::error::Error>> {
     let api_key = std::env::var("API_KEY")?;
+
+    if test {
+        return Ok(BodyResponse {
+            title: "Avatar: The Last Airbender".to_string(),
+            year: "2005–2008".to_string(),
+            genre: "Animation, Action, Adventure".to_string(),
+            director: "Lauren MacMullan, Giancarlo Volpe, Ethan Spaulding".to_string(),
+            writer: "Michael Dante DiMartino, Bryan Konietzko, Aaron Ehasz".to_string(),
+            actors: "Dee Bradley Baker, Zach Tyler Eisen, Mae Whitman, Jack De Sena".to_string(),
+            plot: "Aang, a young boy and the last surviving Airbender, discovers he is the Avatar, the only person capable of mastering all four elements. Alongside his friends Katara, Sokka, and later Toph, he journeys across the world to master the elements and defeat the Fire Nation.".to_string(),
+        });
+    }
+
     let api = format!(
         "https://www.omdbapi.com/?{}={}&apikey={}",
         if title.starts_with("tt") { "i" } else { "t" },
@@ -57,57 +71,4 @@ pub fn confirm_media(media_response: &BodyResponse) -> bool {
         .unwrap();
 
     confirm
-}
-
-// Prepare assets for copying to the destination directories
-// with its uuid to add it then in db
-pub fn prepare_assets(
-    assets_dir: [&PathBuf; 2],
-    media_name: &String,
-) -> io::Result<Vec<MediaAsset>> {
-    let mut assets = Vec::new();
-
-    for path in assets_dir {
-        for (index, entry) in fs::read_dir(path)?.enumerate() {
-            let entry = entry?;
-            let source_path = entry.path();
-            let asset_type = if path.ends_with("posters") {
-                AssetType::Poster
-            } else {
-                AssetType::Cover
-            };
-
-            let asset_type_str = match asset_type {
-                AssetType::Poster => "poster",
-                AssetType::Cover => "cover",
-            };
-
-            // Ignore directories
-            if !source_path.is_file() {
-                continue;
-            }
-
-            let extension = source_path
-                .extension()
-                .and_then(|ext| ext.to_str())
-                .unwrap_or("webp");
-
-            let asset_id = Uuid::new_v4();
-
-            // Example: la-la-land-2016-a81f29c4-poster-01.jpg
-            let filename = format!("{media_name}-{asset_type_str}-{:02}.{extension}", index + 1);
-
-            assets.push(MediaAsset {
-                id: asset_id,
-                filename,
-                source_path,
-                asset_type: match asset_type {
-                    AssetType::Poster => AssetType::Poster,
-                    AssetType::Cover => AssetType::Cover,
-                },
-            });
-        }
-    }
-
-    Ok(assets)
 }

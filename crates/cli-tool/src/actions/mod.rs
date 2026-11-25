@@ -1,9 +1,12 @@
-use crate::actions::helpers::prepare_assets;
-use crate::types::{BodyResponse, Cli, MediaAsset, MediaEntry};
+use crate::types::{
+    BodyResponse,
+    cli::Cli,
+    media::{MediaAssets, MediaEntry},
+};
 use crate::{database, filesystem};
 use dialoguer::Input;
 
-mod helpers;
+pub mod helpers;
 
 pub const STORAGE_PATH: &str = "/mnt/external-drive/streaming-service";
 
@@ -19,7 +22,7 @@ pub fn add(cli: &Cli) {
 
     let mut selected_media: Option<BodyResponse> = None;
 
-    while match helpers::get_media_result(&media_name) {
+    while match helpers::get_media_result(&media_name, true) {
         Ok(media_response) => {
             let confirm = true;
             if confirm {
@@ -49,31 +52,21 @@ pub fn add(cli: &Cli) {
 
     let media_details = selected_media.expect("Media details should be available at this point");
 
-    let assets: Vec<MediaAsset>;
-
-    // Get assets ready with path and filename formated to be stored in the assets directory
-    // scope it to drop the variables after this block
-    {
-        let covers_dir = helpers::get_path_value(&cli.cover_img_dir, "covers directory");
-        let posters_dir = helpers::get_path_value(&cli.poster_img_dir, "posters directory");
-
-        assets = prepare_assets(
-            [&posters_dir, &covers_dir],
-            &media_details.title.replace(' ', "-").to_lowercase(),
-        )
-        .unwrap();
-    }
+    let covers_dir = helpers::get_path_value(&cli.cover_img_dir, "covers directory");
+    let posters_dir = helpers::get_path_value(&cli.poster_img_dir, "posters directory");
 
     let media_path = helpers::get_path_value(&cli.media_path, "media file");
+    //
+    let media_entry = MediaEntry::new(
+        cli.media_type,
+        media_path,
+        &media_details.title,
+        &covers_dir,
+        &posters_dir,
+    );
 
-    // Prepare the media entry basic information to be used in the filesystem and database operations
-    let media_entry = MediaEntry::new(cli.media_type, media_path, &media_details.title);
+    filesystem::add_media(&media_entry).expect("Failed to add media to filesystem");
 
-    filesystem::add_media(&media_entry, &assets)
-        .expect("Could not copy media and assets to the destination directories");
-
-    database::add_media(&media_entry, &media_details, &assets)
-        .expect("Could not add media metadata to the database");
-
-    // println!("Media added successfully: {:?}", assets);
+    // database::add_media(&media_entry, &media_details, &assets)
+    // .expect("Could not add media metadata to the database");
 }

@@ -1,4 +1,7 @@
-use crate::types::{BodyResponse, MediaAsset, MediaEntry, MediaType};
+use crate::types::{
+    BodyResponse,
+    media::{MediaAssets, MediaEntry, MediaType},
+};
 use rusqlite::{Connection, Transaction, params};
 use std::{env, error::Error, fs, path::Path};
 use uuid::Uuid;
@@ -9,7 +12,7 @@ const DEFAULT_DATABASE_PATH: &str = "/mnt/external-drive/streaming-service/strea
 pub fn add_media(
     media: &MediaEntry,
     details: &BodyResponse,
-    assets: &[MediaAsset],
+    assets: &[MediaAssets],
 ) -> Result<(), Box<dyn Error + Send + Sync>> {
     if !matches!(media.media_type, MediaType::Movie) {
         return Err("only movies are supported by the database add operation".into());
@@ -33,7 +36,7 @@ fn add_movie(
     connection: &mut Connection,
     media: &MediaEntry,
     details: &BodyResponse,
-    assets: &[MediaAsset],
+    assets: &[MediaAssets],
 ) -> Result<(), Box<dyn Error + Send + Sync>> {
     let transaction = connection.transaction()?;
     let title_id = media.uuid.to_string();
@@ -63,11 +66,6 @@ fn add_movie(
         "INSERT INTO movies (title_id, media_file_id) VALUES (?1, ?2)",
         params![title_id, media_file_id],
     )?;
-
-    // Future implementation
-    fn add_title() {
-        // If title exists return the uuid. This is for convenience when adding a series
-    }
 
     insert_genres(&transaction, &title_id, &details.genre)?;
     insert_credits(&transaction, &title_id, "director", &details.director)?;
@@ -136,7 +134,7 @@ fn insert_credits(
 fn insert_assets(
     transaction: &Transaction<'_>,
     title_id: &str,
-    assets: &[MediaAsset],
+    assets: &[MediaAssets],
 ) -> Result<(), Box<dyn Error + Send + Sync>> {
     let mut positions = [0_i64; 2];
     let mut primaries = [false; 2];

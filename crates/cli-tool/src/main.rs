@@ -5,7 +5,7 @@ mod database;
 mod filesystem;
 mod types;
 
-use types::{Actions, Cli};
+use types::cli::{Actions, Cli};
 
 fn main() {
     let cli = Cli::parse();
