@@ -12,12 +12,7 @@ const DEFAULT_DATABASE_PATH: &str = "/mnt/external-drive/streaming-service/strea
 pub fn add_media(
     media: &MediaEntry,
     details: &BodyResponse,
-    assets: &[MediaAssets],
 ) -> Result<(), Box<dyn Error + Send + Sync>> {
-    if !matches!(media.media_type, MediaType::Movie) {
-        return Err("only movies are supported by the database add operation".into());
-    }
-
     let database_path = env::var("DATABASE_PATH")
         .or_else(|_| env::var("DATABASE_URL"))
         .unwrap_or_else(|_| DEFAULT_DATABASE_PATH.to_owned());
@@ -29,14 +24,17 @@ pub fn add_media(
     let mut connection = Connection::open(database_path)?;
     connection.execute_batch("PRAGMA foreign_keys = ON;")?;
     connection.execute_batch(include_str!("../../server/db/streaming_service_schema.sql"))?;
-    add_movie(&mut connection, media, details, assets)
+
+    insert_media(&mut connection, media, details).map_err(|e| {
+        eprintln!("Error adding media to database: {}", e);
+        e
+    })
 }
 
-fn add_movie(
+fn insert_media(
     connection: &mut Connection,
     media: &MediaEntry,
     details: &BodyResponse,
-    assets: &[MediaAssets],
 ) -> Result<(), Box<dyn Error + Send + Sync>> {
     let transaction = connection.transaction()?;
     let title_id = media.uuid.to_string();
@@ -54,24 +52,84 @@ fn add_movie(
         .extension()
         .and_then(|extension| extension.to_str());
 
+    let title_type = match media.media_type {
+        MediaType::Movie => "movie",
+        MediaType::Series => "series",
+    };
+
     transaction.execute(
-        "INSERT INTO titles (id, type, title, plot, release_year) VALUES (?1, 'movie', ?2, ?3, ?4)",
-        params![title_id, details.title, details.plot, release_year],
+        "INSERT INTO titles (id, type, title, plot, release_year)
+         VALUES (?1, ?2, ?3, ?4, ?5)",
+        params![
+            title_id,
+            title_type,
+            details.title,
+            details.plot,
+            release_year
+        ],
     )?;
-    transaction.execute(
-        "INSERT INTO media_files (id, path, file_name, file_size, container) VALUES (?1, ?2, ?3, ?4, ?5)",
-        params![media_file_id, media_path, file_name, file_size as i64, container],
-    )?;
-    transaction.execute(
-        "INSERT INTO movies (title_id, media_file_id) VALUES (?1, ?2)",
-        params![title_id, media_file_id],
-    )?;
+
+    match media.media_type {
+        MediaType::Movie => {
+            transaction.execute(
+                "INSERT INTO media_files (id, path, file_name, file_size, container) VALUES (?1, ?2, ?3, ?4, ?5)",
+                params![media_file_id, media_path, file_name, file_size as i64, container],
+            )?;
+            transaction.execute(
+                "INSERT INTO movies (title_id, media_file_id) VALUES (?1, ?2)",
+                params![title_id, media_file_id],
+            )?;
+        }
+        MediaType::Series => {
+            if let Some(seasons) = &media.seasons {
+                for season in seasons {
+                    let season_id = season.uuid.to_string();
+                    transaction.execute(
+                            "INSERT INTO seasons (id, series_id, season_number, title, created_at) VALUES (?1, ?2, ?3, ?4, CURRENT_TIMESTAMP)",
+                            params![season_id, title_id, season.season_number, season.title],
+                        ).map_err(|e| {
+                            eprintln!("Error inserting season: {}", e);
+                            e
+                        })?;
+
+                    for episode in &season.episodes {
+                        let episode_id = episode.uuid.to_string();
+                        let episode_file_id = Uuid::new_v4().to_string();
+                        let episode_title = episode.title.to_string();
+                        let episode_path = episode.destination_path.to_string_lossy().into_owned();
+                        let episode_file_name = episode
+                            .destination_path
+                            .file_name()
+                            .and_then(|name| name.to_str())
+                            .unwrap_or_default();
+                        let episode_file_size = fs::metadata(&episode.destination_path)?.len();
+                        let episode_container = episode
+                            .destination_path
+                            .extension()
+                            .and_then(|extension| extension.to_str());
+
+                        transaction.execute(
+                            "INSERT INTO media_files (id, path, file_name, file_size, container) VALUES (?1, ?2, ?3, ?4, ?5)",
+                            params![episode_file_id, episode_path, episode_file_name, episode_file_size as i64, episode_container],
+                        )?;
+
+                        transaction.execute(
+                            "INSERT INTO episodes (id, season_id, series_id, media_file_id, episode_number, title)
+                                VALUES (?1, ?2, ?3, ?4, ?5, ?6)",
+                            params![episode_id, season_id, title_id, episode_file_id, episode.episode_number, episode_title],
+                        )?;
+                    }
+                }
+            }
+        }
+    }
 
     insert_genres(&transaction, &title_id, &details.genre)?;
     insert_credits(&transaction, &title_id, "director", &details.director)?;
     insert_credits(&transaction, &title_id, "writer", &details.writer)?;
     insert_credits(&transaction, &title_id, "actor", &details.actors)?;
-    insert_assets(&transaction, &title_id, assets)?;
+    insert_assets(&transaction, &title_id, &media.assets)?;
+
     transaction.commit()?;
     Ok(())
 }

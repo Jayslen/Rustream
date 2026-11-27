@@ -22,7 +22,7 @@ pub fn add(cli: &Cli) {
 
     let mut selected_media: Option<BodyResponse> = None;
 
-    while match helpers::get_media_result(&media_name, true) {
+    while match helpers::get_media_result(&media_name, false) {
         Ok(media_response) => {
             let confirm = true;
             if confirm {
@@ -65,8 +65,14 @@ pub fn add(cli: &Cli) {
         &posters_dir,
     );
 
+    println!("{:#?}", media_details);
+
     filesystem::add_media(&media_entry).expect("Failed to add media to filesystem");
 
-    // database::add_media(&media_entry, &media_details, &assets)
-    // .expect("Could not add media metadata to the database");
+    database::add_media(&media_entry, &media_details)
+        .map_err(|e| {
+            eprintln!("Error adding media to database: {}", e);
+            e
+        })
+        .expect("Failed to add media to database");
 }

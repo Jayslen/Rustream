@@ -40,7 +40,7 @@ pub fn add_media(media: &MediaEntry) -> Result<(), Box<dyn std::error::Error>> {
         });
 
         let movie_thread = s.spawn(|| -> std::io::Result<()> {
-            fs::create_dir_all(&media_target)?;
+            // fs::create_dir_all(&media_target)?;
             match media.media_type {
                 MediaType::Movie => copy_movies(&media_source, &media_destination),
                 MediaType::Series => copy_series(&media.seasons, &media_destination),
@@ -83,7 +83,6 @@ fn copy_assets(
 }
 
 fn copy_movies(media_source_path: &PathBuf, destination_path: &PathBuf) -> std::io::Result<()> {
-    fs::create_dir_all(media_source_path)?;
     fs::copy(&media_source_path, destination_path)?;
     println!(
         "Copied movie from {} to {}",
