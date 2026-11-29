@@ -1,0 +1,39 @@
+use std::error::Error;
+
+use rusqlite::{Transaction, params};
+use uuid::Uuid;
+
+use crate::{db::helpers, structs::MediaEntry};
+
+pub fn insert(
+    transaction: &Transaction<'_>,
+    media: &MediaEntry,
+) -> Result<(), Box<dyn Error + Send + Sync>> {
+    let mut positions = [0_i64; 2];
+    let mut primaries = [false; 2];
+
+    let title_id = media.uuid.to_string();
+    let assets = &media.assets;
+
+    for asset in assets {
+        let image_type = asset.asset_type.as_str();
+        let type_index = if image_type == "poster" { 0 } else { 1 };
+        let image_id = asset.id.to_string();
+        transaction.execute(
+            "INSERT INTO images (id, path, mime_type) VALUES (?1, ?2, ?3)",
+            params![
+                image_id,
+                asset.source_path.to_string_lossy(),
+                helpers::mime_type(&asset.source_path)
+            ],
+        )?;
+        transaction.execute(
+            "INSERT INTO title_images (id, title_id, image_id, image_type, is_primary, position) VALUES (?1, ?2, ?3, ?4, ?5, ?6)",
+            params![Uuid::new_v4().to_string(), title_id, image_id, image_type,
+                (!primaries[type_index]) as i64, positions[type_index]],
+        )?;
+        positions[type_index] += 1;
+        primaries[type_index] = true;
+    }
+    Ok(())
+}
