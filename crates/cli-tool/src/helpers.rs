@@ -1,5 +1,5 @@
-use crate::types::BodyResponse;
 use dialoguer::{Confirm, Input};
+use library::structs::BodyResponse;
 use std::{fs, path::PathBuf};
 
 pub fn get_path_value(path: &Option<PathBuf>, path_msg: &str) -> PathBuf {

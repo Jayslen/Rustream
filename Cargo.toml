@@ -2,6 +2,7 @@
 [workspace]
 members = [
     "crates/cli-tool",
+    "crates/lib",
     "crates/server"
 ]
 

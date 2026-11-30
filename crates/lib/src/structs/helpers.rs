@@ -1,124 +1,19 @@
-use crate::actions::STORAGE_PATH;
 use regex::Regex;
 use std::{
-    fs::{self, File},
+    fs::{self},
     io,
     path::{Path, PathBuf},
 };
 use uuid::Uuid;
 
-use clap::{Parser, ValueEnum};
-
-#[derive(Debug)]
-pub struct MediaEntry {
-    pub uuid: Uuid,
-    pub file_name: String,
-    pub media_type: MediaType,
-
-    pub source_path: PathBuf,
-    pub destination_path: PathBuf,
-
-    pub assets: Vec<MediaAssets>,
-    pub seasons: Option<Vec<SeasonEntry>>,
-}
-
-#[derive(Debug)]
-pub struct SeasonEntry {
-    pub uuid: Uuid,
-    pub title: Option<String>,
-    pub season_number: u32,
-    pub episodes: Vec<EpisodeEntry>,
-    pub destination_season: PathBuf,
-}
-
-#[derive(Debug)]
-pub struct EpisodeEntry {
-    pub uuid: Uuid,
-    pub title: String,
-    pub episode_number: u32,
-    pub source_path: PathBuf,
-    pub destination_path: PathBuf,
-}
-
-#[derive(Copy, Clone, PartialEq, Eq, PartialOrd, Ord, ValueEnum, Debug)]
-pub enum MediaType {
-    Movie,
-    Series,
-}
-
-#[derive(Debug)]
-pub struct MediaAssets {
-    pub id: Uuid,
-    pub filename: String,
-    pub source_path: PathBuf,
-    pub(crate) asset_type: AssetType,
-}
-
-#[derive(Debug)]
-pub(crate) enum AssetType {
-    Poster,
-    Cover,
-}
-
-impl AssetType {
-    pub(crate) fn as_str(&self) -> &'static str {
-        match self {
-            Self::Poster => "poster",
-            Self::Cover => "cover",
-        }
-    }
-}
-
-impl MediaEntry {
-    pub fn new(
-        media_type: MediaType,
-        source_path: PathBuf,
-        media_title: &String,
-        posters_dir: &PathBuf,
-        covers_dir: &PathBuf,
-    ) -> Self {
-        let uuid = Uuid::new_v4();
-        let uuid_prefix = uuid.simple().to_string()[..8].to_string();
-        let slug = media_title
-            .chars()
-            .map(|c| if c.is_alphanumeric() { c } else { '-' })
-            .collect::<String>()
-            .split('-')
-            .filter(|part| !part.is_empty())
-            .collect::<Vec<_>>()
-            .join("-")
-            .to_lowercase();
-
-        let media_name = format!("{slug}-{uuid_prefix}");
-
-        let destination_path = match media_type {
-            MediaType::Movie => PathBuf::from(format!("{STORAGE_PATH}/media/movies/{media_name}")),
-            MediaType::Series => PathBuf::from(format!("{STORAGE_PATH}/media/series/{media_name}")),
-        };
-
-        // Get assets ready with path and filename formated to be stored in the assets directory
-        // scope it to drop the variables after this block
-        let assets = prepare_assets([&posters_dir, &covers_dir], &media_name).unwrap();
-        let seasons = match media_type {
-            MediaType::Movie => None,
-            MediaType::Series => prepare_series_chapters(&source_path, &destination_path).ok(),
-        };
-
-        Self {
-            media_type,
-            source_path,
-            file_name: media_name,
-            uuid: Uuid::new_v4(),
-            destination_path,
-            assets,
-            seasons,
-        }
-    }
-}
+use crate::structs::{AssetType, EpisodeEntry, MediaAssets, SeasonEntry};
 
 // Prepare assets for copying to the destination directories
 // with its uuid to add it then in db
-fn prepare_assets(assets_dir: [&PathBuf; 2], media_name: &String) -> io::Result<Vec<MediaAssets>> {
+pub fn prepare_assets(
+    assets_dir: [&PathBuf; 2],
+    media_name: &String,
+) -> io::Result<Vec<MediaAssets>> {
     let mut assets = Vec::new();
 
     for path in assets_dir {

@@ -12,3 +12,4 @@ ureq = { version= "3.5.2", features = ["json"]}
 serde = {workspace = true}
 uuid = {version= "1.29.2", features= ["v4"]}
 regex = "1"
+library = { path = "../lib" }
