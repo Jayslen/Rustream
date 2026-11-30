@@ -1,16 +1,9 @@
-use crate::types::{
-    BodyResponse,
-    cli::Cli,
-    media::{MediaAssets, MediaEntry},
-};
-use crate::{database, filesystem};
 use dialoguer::Input;
+use library::structs::{BodyResponse, MediaEntry};
 
-pub mod helpers;
+use crate::helpers::{self, confirm_media};
 
-pub const STORAGE_PATH: &str = "/mnt/external-drive/streaming-service";
-
-pub fn add(cli: &Cli) {
+pub fn add_media(cli: &crate::Cli) {
     let mut media_name = if let Some(media_id) = &cli.media_id {
         media_id.clone()
     } else {
@@ -24,7 +17,7 @@ pub fn add(cli: &Cli) {
 
     while match helpers::get_media_result(&media_name, false) {
         Ok(media_response) => {
-            let confirm = true;
+            let confirm = confirm_media(&media_response);
             if confirm {
                 println!(
                     "Media confirmed: {} ({})",
@@ -65,14 +58,5 @@ pub fn add(cli: &Cli) {
         &posters_dir,
     );
 
-    println!("{:#?}", media_details);
-
-    filesystem::add_media(&media_entry).expect("Failed to add media to filesystem");
-
-    database::add_media(&media_entry, &media_details)
-        .map_err(|e| {
-            eprintln!("Error adding media to database: {}", e);
-            e
-        })
-        .expect("Failed to add media to database");
+    // library::add_media(&media_entry, &media_details).expect("Failed to add media to database");
 }
