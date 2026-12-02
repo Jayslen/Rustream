@@ -8,7 +8,8 @@ pub fn insert(
 ) -> std::io::Result<()> {
     if let Some(seasons) = seasons_entry {
         for season in seasons {
-            fs::create_dir_all(&season.destination_season).map_err(|e| {
+            let season_destination = destination_path.join(&season.relative_path);
+            fs::create_dir_all(&season_destination).map_err(|e| {
                 io::Error::new(
                     e.kind(),
                     format!(
@@ -20,14 +21,15 @@ pub fn insert(
             })?;
 
             for chapter in &season.episodes {
-                let chapter_source = chapter.source_path.clone();
-                fs::copy(&chapter_source, &chapter.destination_path).map_err(|e| {
+                let chapter_source = &chapter.source_path;
+                let chapter_destination = destination_path.join(&chapter.relative_path);
+                fs::copy(&chapter_source, &chapter_destination).map_err(|e| {
                     io::Error::new(
                         e.kind(),
                         format!(
                             "Failed to copy chapter from {} to {}: {}",
                             chapter_source.display(),
-                            chapter.destination_path.display(),
+                            chapter.relative_path.display(),
                             e
                         ),
                     )
@@ -35,7 +37,7 @@ pub fn insert(
                 println!(
                     "Copied chapter from {} to {}",
                     chapter_source.display(),
-                    chapter.destination_path.display()
+                    chapter.relative_path.display()
                 );
             }
         }

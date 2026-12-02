@@ -11,7 +11,7 @@ pub struct MediaEntry {
     pub media_type: MediaType,
 
     pub source_path: PathBuf,
-    pub destination_path: PathBuf,
+    pub relative_path: PathBuf,
 
     pub assets: Vec<MediaAssets>,
     pub seasons: Option<Vec<SeasonEntry>>,
@@ -23,7 +23,7 @@ pub struct SeasonEntry {
     pub title: Option<String>,
     pub season_number: u32,
     pub episodes: Vec<EpisodeEntry>,
-    pub destination_season: PathBuf,
+    pub relative_path: PathBuf,
 }
 
 #[derive(Debug)]
@@ -32,7 +32,7 @@ pub struct EpisodeEntry {
     pub title: String,
     pub episode_number: u32,
     pub source_path: PathBuf,
-    pub destination_path: PathBuf,
+    pub relative_path: PathBuf,
 }
 
 #[derive(Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Debug)]
@@ -58,6 +58,7 @@ pub struct MediaAssets {
     pub id: Uuid,
     pub filename: String,
     pub source_path: PathBuf,
+    pub relative_path: PathBuf,
     pub(crate) asset_type: AssetType,
 }
 
@@ -145,10 +146,19 @@ impl MediaEntry {
 
         let media_name = format!("{slug}-{uuid_prefix}");
 
-        let destination_path = match media_type {
-            MediaType::Movie => PathBuf::from(format!("{STORAGE_PATH}/media/movies/{media_name}")),
-            MediaType::Series => PathBuf::from(format!("{STORAGE_PATH}/media/series/{media_name}")),
+        let media_type_path = match media_type {
+            MediaType::Movie => "movies",
+            MediaType::Series => "series",
         };
+
+        let relative_path = PathBuf::from("media")
+            .join(media_type_path)
+            .join(&media_name);
+
+        // let destination_path = match media_type {
+        //     MediaType::Movie => PathBuf::from(format!("{STORAGE_PATH}/media/movies/{media_name}")),
+        //     MediaType::Series => PathBuf::from(format!("{STORAGE_PATH}/media/series/{media_name}")),
+        // };
 
         // Get assets ready with path and filename formated to be stored in the assets directory
         // scope it to drop the variables after this block
@@ -156,7 +166,7 @@ impl MediaEntry {
         let seasons = match media_type {
             MediaType::Movie => None,
             MediaType::Series => {
-                helpers::prepare_series_chapters(&source_path, &destination_path).ok()
+                helpers::prepare_series_chapters(&source_path, &relative_path).ok()
             }
         };
 
@@ -164,8 +174,8 @@ impl MediaEntry {
             media_type,
             source_path,
             file_name: media_name,
-            uuid: Uuid::new_v4(),
-            destination_path,
+            uuid,
+            relative_path,
             assets,
             seasons,
         }

@@ -58,5 +58,7 @@ pub fn add_media(cli: &crate::Cli) {
         &posters_dir,
     );
 
-    // library::add_media(&media_entry, &media_details).expect("Failed to add media to database");
+    // println!("{:#?}", media_entry);
+
+    library::add_media(&media_entry, &media_details).expect("Failed to add media to database");
 }

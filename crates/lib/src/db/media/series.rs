@@ -3,13 +3,14 @@ use std::fs;
 use rusqlite::{Transaction, params};
 use uuid::Uuid;
 
-use crate::structs::MediaEntry;
+use crate::{build_destination_path, get_config, structs::MediaEntry};
 
 pub fn insert(
     transaction: &Transaction,
     media: &MediaEntry,
 ) -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
     let title_id = media.uuid.to_string();
+    let config = get_config();
     if let Some(seasons) = &media.seasons {
         for season in seasons {
             let season_id = season.uuid.to_string();
@@ -25,21 +26,20 @@ pub fn insert(
                 let episode_id = episode.uuid.to_string();
                 let episode_file_id = Uuid::new_v4().to_string();
                 let episode_title = episode.title.to_string();
-                let episode_path = episode.destination_path.to_string_lossy().into_owned();
-                let episode_file_name = episode
-                    .destination_path
+                let episode_path =
+                    build_destination_path(&config.storage_path, &episode.relative_path);
+                let episode_file_name = episode_path
                     .file_name()
                     .and_then(|name| name.to_str())
                     .unwrap_or_default();
-                let episode_file_size = fs::metadata(&episode.destination_path)?.len();
-                let episode_container = episode
-                    .destination_path
+                let episode_file_size = fs::metadata(&episode_path)?.len();
+                let episode_container = episode_path
                     .extension()
                     .and_then(|extension| extension.to_str());
 
                 transaction.execute(
                     "INSERT INTO media_files (id, path, file_name, file_size, container) VALUES (?1, ?2, ?3, ?4, ?5)",
-                    params![episode_file_id, episode_path, episode_file_name, episode_file_size as i64, episode_container],
+                    params![episode_file_id, episode_path.to_str(), episode_file_name, episode_file_size as i64, episode_container],
                 )?;
 
                 transaction.execute(
@@ -50,6 +50,12 @@ pub fn insert(
             }
         }
     }
+
+    println!(
+        "Inserted series with title_id in database: {} and {} seasons",
+        title_id,
+        media.seasons.as_ref().map_or(0, |s| s.len())
+    );
 
     Ok(())
 }

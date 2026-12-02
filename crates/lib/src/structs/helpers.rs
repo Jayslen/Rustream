@@ -46,10 +46,15 @@ pub fn prepare_assets(
             // Example: la-la-land-2016-a81f29c4-poster-01.jpg
             let filename = format!("{media_name}-{asset_type_str}-{:02}.{extension}", index + 1);
 
+            let relative_path = PathBuf::from(format!("assets/{media_name}"))
+                .join(asset_type_str)
+                .join(&filename);
+
             assets.push(MediaAssets {
                 id: asset_id,
                 filename,
                 source_path,
+                relative_path,
                 asset_type: match asset_type {
                     AssetType::Poster => AssetType::Poster,
                     AssetType::Cover => AssetType::Cover,
@@ -63,7 +68,7 @@ pub fn prepare_assets(
 
 pub fn prepare_series_chapters(
     media_source_path: &Path,
-    media_destination_path: &Path,
+    media_relative_path: &Path,
 ) -> io::Result<Vec<SeasonEntry>> {
     if !media_source_path.is_dir() {
         return Err(io::Error::new(
@@ -111,7 +116,7 @@ pub fn prepare_series_chapters(
             .get(2)
             .map(|title| title.as_str().trim().to_string());
 
-        let destination_season_path = media_destination_path
+        let relative_season_path = media_relative_path
             .join("seasons")
             .join(format!("season-{season_number:02}"));
 
@@ -160,14 +165,15 @@ pub fn prepare_series_chapters(
                 ));
             }
 
-            let destination_path = destination_season_path.join(episode_path.file_name().unwrap());
+            let episode_relative_path =
+                relative_season_path.join(episode_path.file_name().unwrap());
 
             episodes.push(EpisodeEntry {
                 uuid: Uuid::new_v4(),
                 episode_number,
                 title: episode_title,
                 source_path: episode_path,
-                destination_path,
+                relative_path: episode_relative_path,
             });
         }
 
@@ -179,7 +185,7 @@ pub fn prepare_series_chapters(
             title: season_title,
             season_number,
             episodes,
-            destination_season: destination_season_path,
+            relative_path: relative_season_path,
         });
     }
 
