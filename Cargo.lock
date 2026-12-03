@@ -690,7 +690,6 @@ dependencies = [
  "regex",
  "rusqlite",
  "serde",
- "serde_json",
  "uuid",
 ]
 
@@ -1097,6 +1096,9 @@ name = "streaming-server"
 version = "0.1.0"
 dependencies = [
  "axum",
+ "library",
+ "rusqlite",
+ "serde",
  "tokio",
  "tokio-stream",
  "tokio-util",
