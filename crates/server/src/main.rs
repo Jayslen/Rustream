@@ -5,10 +5,13 @@ mod routes;
 
 use routes::stream;
 
+use crate::routes::titles;
+
 #[tokio::main]
 async fn main() {
     let app = Router::new()
         .route("/watch/{title_id}", routing::get(stream::watch_route))
+        .route("/title/{title_i}", routing::get(titles::get_title))
         .route(
             "/metadata/{title_id}",
             routing::head(stream::metadata_title_route),
