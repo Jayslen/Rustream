@@ -1,27 +1,31 @@
-use crate::routes::{Title, TitleImages};
+use crate::routes::{ImageType, Title, TitleImages};
 use library::get_config;
+use r2d2::Pool;
+use r2d2_sqlite::SqliteConnectionManager;
 use serde::Deserialize;
 
+use crate::errors::database::DatabaseError;
+
+#[derive(Clone)]
 pub struct Database {
-    conn: rusqlite::Connection,
+    pool: Pool<SqliteConnectionManager>,
 }
 
 impl Database {
-    pub fn new() -> Self {
+    pub fn new() -> Result<Self, Box<dyn std::error::Error>> {
         let config = get_config();
-        let conn = rusqlite::Connection::open(&config.database_path).unwrap();
-        Database { conn }
+        let manager = SqliteConnectionManager::file(&config.database_path);
+        let pool = Pool::builder().max_size(5).build(manager)?;
+        Ok(Self { pool })
     }
 
-    pub fn get_media(&self, id: &String) -> Result<MediaFile, Box<dyn std::error::Error>> {
-        let mut stmt = self
-            .conn
-            .prepare("SELECT media_file_id FROM movies WHERE title_id = ?")?;
+    pub fn get_media(&self, id: &String) -> Result<MediaFile, DatabaseError> {
+        let conn = self.pool.get()?;
+
+        let mut stmt = conn.prepare("SELECT media_file_id FROM movies WHERE title_id = ?")?;
         let file = stmt.query_row([id], |row| row.get::<_, String>(0))?;
 
-        let mut stmt = self
-            .conn
-            .prepare("SELECT id, path, file_size FROM media_files WHERE id = ?")?;
+        let mut stmt = conn.prepare("SELECT id, path, file_size FROM media_files WHERE id = ?")?;
         let media_file = stmt.query_row([file], |row| {
             Ok(MediaFile {
                 id: row.get(0)?,
@@ -32,10 +36,10 @@ impl Database {
         Ok(media_file)
     }
 
-    pub fn get_title(&self, id: &String) -> Result<Title, rusqlite::Error> {
-        let mut stmt = self
-            .conn
-            .prepare("SELECT id, title, type, plot, release_year FROM titles WHERE id = ?")?;
+    pub fn get_title(&self, id: &String) -> Result<Title, DatabaseError> {
+        let conn = self.pool.get()?;
+        let mut stmt =
+            conn.prepare("SELECT id, title, type, plot, release_year FROM titles WHERE id = ?")?;
         let title = stmt.query_row([id], |row| {
             Ok(Title {
                 id: row.get(0)?,
@@ -52,26 +56,41 @@ impl Database {
     pub fn get_images(
         &self,
         title_id: &String,
-    ) -> Result<Vec<TitleImages>, Box<dyn std::error::Error>> {
-        let mut smt = self.conn.prepare(
+        limit: Option<u8>,
+        image_type: Option<ImageType>,
+    ) -> Result<Vec<TitleImages>, DatabaseError> {
+        let conn = self.pool.get()?;
+        let image_type_param = match image_type {
+            Some(ImageType::Cover) => Some("cover"),
+            Some(ImageType::Poster) => Some("poster"),
+            None => None,
+        };
+
+        let mut smt = conn.prepare(
             "SELECT
-                i.id,
-                i.path,
-                ti.image_type
-            FROM title_images AS ti JOIN images AS i
-                ON i.id = ti.image_id
-                WHERE ti.title_id = ?",
+                    i.id,
+                    i.path,
+                    ti.image_type
+                FROM title_images AS ti
+                JOIN images AS i ON i.id = ti.image_id
+                WHERE ti.title_id = ?
+                    AND (? IS NULL OR ti.image_type = ?)
+                LIMIT ?",
         )?;
 
         let images = smt
-            .query_map([title_id], |row| {
-                Ok(TitleImages {
-                    id: row.get(0)?,
-                    path: row.get(1)?,
-                    image_type: row.get(2)?,
-                })
-            })?
-            .collect::<Result<Vec<TitleImages>, rusqlite::Error>>()?;
+            .query_map(
+                rusqlite::params![title_id, image_type_param, image_type_param, limit],
+                |row| {
+                    Ok(TitleImages {
+                        id: row.get(0)?,
+                        path: row.get(1)?,
+                        image_type: row.get(2)?,
+                    })
+                },
+            )?
+            .collect::<Result<Vec<TitleImages>, r2d2_sqlite::rusqlite::Error>>()
+            .map_err(DatabaseError::from)?;
 
         Ok(images)
     }
