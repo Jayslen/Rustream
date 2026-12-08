@@ -61,8 +61,19 @@ pub async fn get_title(
         AppError::InternalError
     })?;
 
+    let genres = db.get_genres(&title_id).map_err(|err| {
+        println!("Error fetching genres for title {}: {:?}", title_id, err);
+        AppError::InternalError
+    })?;
+    let credits = db.get_credits(&title_id).map_err(|err| {
+        println!("Error fetching credits for title {}: {:?}", title_id, err);
+        AppError::InternalError
+    })?;
+
     let mut title_with_images = result;
     title_with_images.images = Some(images);
+    title_with_images.genres = Some(genres);
+    title_with_images.credits = Some(credits);
 
     Ok(Json(title_with_images))
 }

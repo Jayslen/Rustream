@@ -1,4 +1,4 @@
-use crate::routes::{ImageType, Title, TitleImages};
+use crate::routes::{Credit, Genre, ImageType, Title, TitleImages};
 use library::get_config;
 use r2d2::Pool;
 use r2d2_sqlite::SqliteConnectionManager;
@@ -49,6 +49,8 @@ impl Database {
                     plot: row.get(3)?,
                     release_year: row.get(4)?,
                     images: None,
+                    genres: None,
+                    credits: None,
                 })
             })?
             .collect::<Result<Vec<Title>, r2d2_sqlite::rusqlite::Error>>()
@@ -67,16 +69,62 @@ impl Database {
                 media_type: row.get(2)?,
                 plot: row.get(3)?,
                 release_year: row.get(4)?,
-                images: None, // Initialize images as None; you can fetch them separately if needed
+                images: None,
+                genres: None,
+                credits: None,
             })
         })?;
         Ok(title)
     }
 
+    pub fn get_genres(&self, title_id: &String) -> Result<Vec<Genre>, DatabaseError> {
+        let conn = self.pool.get()?;
+        let mut stmt = conn.prepare(
+            "SELECT g.id, g.name
+             FROM genres AS g
+             JOIN title_genres AS tg ON tg.genre_id = g.id
+             WHERE tg.title_id = ?
+             ORDER BY tg.position, g.name",
+        )?;
+        let genres = stmt
+            .query_map([title_id], |row| {
+                Ok(Genre {
+                    id: row.get(0)?,
+                    name: row.get(1)?,
+                })
+            })?
+            .collect::<Result<Vec<Genre>, r2d2_sqlite::rusqlite::Error>>()
+            .map_err(DatabaseError::from)?;
+        Ok(genres)
+    }
+
+    pub fn get_credits(&self, title_id: &String) -> Result<Vec<Credit>, DatabaseError> {
+        let conn = self.pool.get()?;
+        let mut stmt = conn.prepare(
+            "SELECT tc.person_id, p.name, tc.credit_type, tc.position
+             FROM title_credits AS tc
+             JOIN people AS p ON p.id = tc.person_id
+             WHERE tc.title_id = ?
+             ORDER BY tc.credit_type, tc.position, p.name",
+        )?;
+        let credits = stmt
+            .query_map([title_id], |row| {
+                Ok(Credit {
+                    person_id: row.get(0)?,
+                    name: row.get(1)?,
+                    credit_type: row.get(2)?,
+                    position: row.get(3)?,
+                })
+            })?
+            .collect::<Result<Vec<Credit>, r2d2_sqlite::rusqlite::Error>>()
+            .map_err(DatabaseError::from)?;
+        Ok(credits)
+    }
+
     pub fn get_images(
         &self,
         title_id: &String,
-        limit: Option<u8>,
+        limit: Option<i8>,
         image_type: Option<ImageType>,
     ) -> Result<Vec<TitleImages>, DatabaseError> {
         let conn = self.pool.get()?;
@@ -85,6 +133,8 @@ impl Database {
             Some(ImageType::Poster) => Some("poster"),
             None => None,
         };
+
+        let limit = limit.unwrap_or(-1);
 
         let mut smt = conn.prepare(
             "SELECT

@@ -37,6 +37,22 @@ pub struct Title {
     pub plot: String,
     pub release_year: i32,
     pub images: Option<Vec<TitleImages>>,
+    pub genres: Option<Vec<Genre>>,
+    pub credits: Option<Vec<Credit>>,
+}
+
+#[derive(Deserialize, Serialize, Debug)]
+pub struct Genre {
+    pub id: String,
+    pub name: String,
+}
+
+#[derive(Deserialize, Serialize, Debug)]
+pub struct Credit {
+    pub person_id: String,
+    pub name: String,
+    pub credit_type: String,
+    pub position: i32,
 }
 
 // type title_genres = Vec<String>;
