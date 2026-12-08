@@ -1,6 +1,6 @@
 use axum::{
     body::Body,
-    extract::Path,
+    extract::{Path, State},
     http::{HeaderMap, HeaderValue, StatusCode},
     response::IntoResponse,
 };
@@ -15,8 +15,11 @@ use crate::{
     routes::{RequestRange, helpers::parse_range},
 };
 
-pub async fn watch_route(Path(title_id): Path<String>, req_header: HeaderMap) -> impl IntoResponse {
-    let db = Database::new();
+pub async fn watch_route(
+    State(db): State<Database>,
+    Path(title_id): Path<String>,
+    req_header: HeaderMap,
+) -> impl IntoResponse {
     let media_file = db.get_media(&title_id).unwrap();
 
     let file_path: &str = &media_file.path;
@@ -59,11 +62,10 @@ pub async fn watch_route(Path(title_id): Path<String>, req_header: HeaderMap) ->
 }
 
 pub async fn metadata_title_route(
+    State(db): State<Database>,
     Path(title_id): Path<String>,
     req_header: HeaderMap,
 ) -> impl IntoResponse {
-    let db = Database::new();
-
     let media_file = db.get_media(&title_id).unwrap();
     let file_size = media_file.file_size as u64;
 
