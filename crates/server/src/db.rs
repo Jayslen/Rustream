@@ -36,6 +36,26 @@ impl Database {
         Ok(media_file)
     }
 
+    pub fn get_titles(&self, limit: u32, offset: u32) -> Result<Vec<Title>, DatabaseError> {
+        let conn = self.pool.get()?;
+        let mut stmt = conn
+            .prepare("SELECT id, title, type, plot, release_year FROM titles LIMIT ? OFFSET ?")?;
+        let titles = stmt
+            .query_map(rusqlite::params![limit, offset], |row| {
+                Ok(Title {
+                    id: row.get(0)?,
+                    titlte: row.get(1)?,
+                    media_type: row.get(2)?,
+                    plot: row.get(3)?,
+                    release_year: row.get(4)?,
+                    images: None,
+                })
+            })?
+            .collect::<Result<Vec<Title>, r2d2_sqlite::rusqlite::Error>>()
+            .map_err(DatabaseError::from)?;
+        Ok(titles)
+    }
+
     pub fn get_title(&self, id: &String) -> Result<Title, DatabaseError> {
         let conn = self.pool.get()?;
         let mut stmt =

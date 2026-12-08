@@ -13,6 +13,7 @@ async fn main() {
     let db = db::Database::new().expect("Erro while initilizing db");
     let app = Router::new()
         .route("/watch/{title_id}", routing::get(stream::watch_route))
+        .route("/titles", routing::get(titles::get_titles))
         .route("/title/{title_i}", routing::get(titles::get_title))
         .route(
             "/metadata/{title_id}",
