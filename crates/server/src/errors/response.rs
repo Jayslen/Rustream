@@ -3,6 +3,8 @@ use axum::{
     response::{IntoResponse, Response},
 };
 
+use crate::errors::database::DatabaseError;
+
 pub enum AppError {
     TitleNotFound,
     InternalError,
@@ -19,5 +21,15 @@ impl IntoResponse for AppError {
         };
 
         (status, message).into_response()
+    }
+}
+
+impl From<DatabaseError> for AppError {
+    fn from(value: DatabaseError) -> Self {
+        println!("Database error: {:#?}", value);
+        match value {
+            DatabaseError::NotFound => AppError::TitleNotFound,
+            _ => AppError::InternalError,
+        }
     }
 }
