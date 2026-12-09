@@ -1,3 +1,5 @@
+use std::collections::HashMap;
+
 use crate::routes::{Credit, Genre, ImageType, Title, TitleImages};
 use library::get_config;
 use r2d2::Pool;
@@ -128,12 +130,7 @@ impl Database {
         image_type: Option<ImageType>,
     ) -> Result<Vec<TitleImages>, DatabaseError> {
         let conn = self.pool.get()?;
-        let image_type_param = match image_type {
-            Some(ImageType::Cover) => Some("cover"),
-            Some(ImageType::Poster) => Some("poster"),
-            None => None,
-        };
-
+        let image_type_param = parse_image_type_param(&image_type);
         let limit = limit.unwrap_or(-1);
 
         let mut smt = conn.prepare(
@@ -163,6 +160,69 @@ impl Database {
             .map_err(DatabaseError::from)?;
 
         Ok(images)
+    }
+
+    // TODO: Implement filter to get cover or poster
+    pub fn get_title_posters(
+        &self,
+        title_ids: &[&String],
+        // image_type: Option<ImageType>,
+    ) -> Result<HashMap<String, TitleImages>, DatabaseError> {
+        if title_ids.is_empty() {
+            return Ok(HashMap::new());
+        }
+        // let image_type_param = parse_image_type_param(&image_type);
+        let conn = self.pool.get()?;
+
+        let placeholders = vec!["?"; title_ids.len()].join(", ");
+
+        let query = format!(
+            "SELECT title_id, id, path, image_type
+            FROM (
+                SELECT
+                    ti.title_id,
+                    i.id,
+                    i.path,
+                    ti.image_type,
+                    ti.is_primary
+                FROM title_images AS ti
+                JOIN images AS i ON i.id = ti.image_id
+                WHERE ti.title_id IN ({})
+                    AND ti.image_type = 'poster'
+            )
+            WHERE is_primary = 1",
+            placeholders
+        );
+
+        let mut stmt = conn.prepare(&query)?;
+
+        let rows = stmt.query_map(rusqlite::params_from_iter(title_ids), |row| {
+            Ok((
+                row.get::<_, String>(0)?,
+                TitleImages {
+                    id: row.get(1)?,
+                    path: row.get(2)?,
+                    image_type: row.get(3)?,
+                },
+            ))
+        })?;
+
+        let mut covers = HashMap::new();
+
+        for row in rows {
+            let (title_id, image) = row?;
+            covers.insert(title_id, image);
+        }
+
+        Ok(covers)
+    }
+}
+
+fn parse_image_type_param(image_type: &Option<ImageType>) -> Option<&str> {
+    match image_type {
+        Some(ImageType::Cover) => Some("cover"),
+        Some(ImageType::Poster) => Some("poster"),
+        None => None,
     }
 }
 

@@ -4,11 +4,8 @@ use axum::{
 };
 use serde::Deserialize;
 
-use crate::errors::{database::DatabaseError, response::AppError};
-use crate::{
-    db::Database,
-    routes::{ImageType, Title},
-};
+use crate::errors::response::AppError;
+use crate::{db::Database, routes::Title};
 
 #[derive(Deserialize)]
 pub struct TitlesQuery {
@@ -23,21 +20,18 @@ pub async fn get_titles(
 ) -> Result<Json<Vec<Title>>, AppError> {
     let limit = query.limit.unwrap_or(10);
     let offset = query.offset.unwrap_or(0);
-    let mut titles = db.get_titles(limit, offset).map_err(|err| {
-        println!("Error fetching titles: {:?}", err);
-        AppError::InternalError
-    })?;
+    let mut titles = db.get_titles(limit, offset)?;
+
+    // Images must always return a vector of images, even if empty.
+    // Execution could not fail if images are not found, or db failed.
+    let images = db.get_title_posters(&titles.iter().map(|f| &f.id).collect::<Vec<&String>>())?;
 
     for title in &mut titles {
-        let images = db
-            .get_images(&title.id, Some(1), Some(ImageType::Poster))
-            .map_err(|err| {
-                println!("Error fetching poster for title {}: {:?}", title.id, err);
-                AppError::InternalError
-            })?;
-        title.images = Some(images);
+        let image = images.get(&title.id);
+        if let Some(image) = image {
+            title.images = Some(vec![image.clone()]);
+        }
     }
-
     Ok(Json(titles))
 }
 
@@ -46,29 +40,12 @@ pub async fn get_title(
     State(db): State<Database>,
     Path(title_id): Path<String>,
 ) -> Result<Json<Title>, AppError> {
-    let result = db.get_title(&title_id).map_err(|err| {
-        if let DatabaseError::NotFound = err {
-            println!("Title not found: {}", title_id);
-            AppError::TitleNotFound
-        } else {
-            println!("Database error: {:?}", err);
-            AppError::InternalError
-        }
-    })?;
+    let result = db.get_title(&title_id)?;
 
-    let images = db.get_images(&title_id, None, None).map_err(|err| {
-        println!("Error fetching images {:?}", err);
-        AppError::InternalError
-    })?;
+    let images = db.get_images(&title_id, None, None)?;
 
-    let genres = db.get_genres(&title_id).map_err(|err| {
-        println!("Error fetching genres for title {}: {:?}", title_id, err);
-        AppError::InternalError
-    })?;
-    let credits = db.get_credits(&title_id).map_err(|err| {
-        println!("Error fetching credits for title {}: {:?}", title_id, err);
-        AppError::InternalError
-    })?;
+    let genres = db.get_genres(&title_id)?;
+    let credits = db.get_credits(&title_id)?;
 
     let mut title_with_images = result;
     title_with_images.images = Some(images);

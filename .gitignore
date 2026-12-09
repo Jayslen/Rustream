@@ -1,3 +1,4 @@
 target
 media_db
 *.html
+*test*

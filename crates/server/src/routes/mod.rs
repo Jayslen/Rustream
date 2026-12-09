@@ -29,7 +29,7 @@ impl FromSql for ImageType {
     }
 }
 
-#[derive(Deserialize, Serialize, Debug)]
+#[derive(Deserialize, Serialize, Debug, Clone)]
 pub struct Title {
     pub id: String,
     pub titlte: String,
@@ -41,13 +41,13 @@ pub struct Title {
     pub credits: Option<Vec<Credit>>,
 }
 
-#[derive(Deserialize, Serialize, Debug)]
+#[derive(Deserialize, Serialize, Debug, Clone)]
 pub struct Genre {
     pub id: String,
     pub name: String,
 }
 
-#[derive(Deserialize, Serialize, Debug)]
+#[derive(Deserialize, Serialize, Debug, Clone)]
 pub struct Credit {
     pub person_id: String,
     pub name: String,
@@ -57,7 +57,7 @@ pub struct Credit {
 
 // type title_genres = Vec<String>;
 
-#[derive(Deserialize, Serialize, Debug)]
+#[derive(Deserialize, Serialize, Debug, Clone)]
 pub struct TitleImages {
     pub id: String,
     pub path: String,
