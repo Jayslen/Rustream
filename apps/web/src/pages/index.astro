@@ -1,6 +1,6 @@
 ---
 import Layout from "../layouts/Layout.astro";
-import { featured, trending } from "../../catalog";
+import { recently_added as recently, titlePath, trending } from "../../catalog";
 import PosterCard from "../components/PosterCard.astro";
 import Icon from "../components/Icon.astro";
 
@@ -19,13 +19,16 @@ function splitTitle(name: string): string[] {
     return [words.slice(0, middle).join(" "), words.slice(middle).join(" ")];
 }
 
-const nameParts = splitTitle(featured.name);
+const nameParts = splitTitle(recently.title);
 ---
 
 <Layout>
     <section class="hero">
         <img
-            src={featured.artwork[0].wallpaper.src}
+            src={
+                recently.images?.find((image) => image.image_type === "poster")
+                    ?.path ?? ""
+            }
             alt="Astronaut watching a burning eclipse over an alien ocean"
             class="hero__background"
         />
@@ -37,7 +40,7 @@ const nameParts = splitTitle(featured.name);
             <div class="hero__details">
                 <div class="hero__eyebrow">
                     <span class="hero__eyebrow-line"></span>
-                    <span>Ruststream original</span>
+                    <span>Recently added</span>
                 </div>
 
                 <h1 class="hero__title">
@@ -47,16 +50,22 @@ const nameParts = splitTitle(featured.name);
                 </h1>
 
                 <ul class="hero__metadata">
-                    <li class="hero__genre">Drama</li>
-                    <li>{featured.year}</li>
-                    <li class="hero__rating">{featured.rating}</li>
-                    <li>{featured.length}</li>
+                    <li class="hero__genre">
+                        {recently.genres
+                            ?.map((genre) => genre.name)
+                            .join(" / ") ?? ""}
+                    </li>
+                    <li>{recently.release_year}</li>
+                    <li class="hero__rating">{recently.media_type}</li>
                 </ul>
 
-                <p class="hero__description">{featured.description}</p>
+                <p class="hero__description">{recently.plot}</p>
 
                 <footer class="hero__actions">
-                    <a class="hero__button hero__button--primary">
+                    <a
+                        href={titlePath(recently)}
+                        class="hero__button hero__button--primary"
+                    >
                         View details
                         <Icon class="hero__button-icon">
                             <path d="M5 12h14m-6-6 6 6-6 6" />

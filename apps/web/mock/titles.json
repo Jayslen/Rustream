@@ -1,0 +1,65 @@
+[
+  {
+    "id": "4fa6d6ae-7500-489c-9401-726a4bc3c361",
+    "title": "La La Land",
+    "media_type": "movie",
+    "plot": "When Sebastian, a pianist, and Mia, an actress, follow their passion and achieve success in their respective fields, they find themselves torn between their love for each other and their careers.",
+    "release_year": 2016,
+    "images": [
+      {
+        "id": "132235c1-ec9c-4fb3-9878-af268fd2b5b3",
+        "path": "/mnt/external-drive/streaming-service/assets/la-la-land-4fa6d6ae/poster/la-la-land-4fa6d6ae-poster-01.webp",
+        "image_type": "poster"
+      }
+    ],
+    "genres": [
+      {
+        "id": "cb8a7cbd-9742-4bd4-8ece-1d492d8cbeab",
+        "name": "Comedy"
+      }
+    ],
+    "credits": null
+  },
+  {
+    "id": "c3064dca-75fe-4055-976a-cbfed33a24f9",
+    "title": "Obsession",
+    "media_type": "movie",
+    "plot": "After breaking the mysterious \"One Wish Willow\" to win his crush's heart, a hopeless romantic finds himself getting exactly what he asked for but soon discovers that some desires come at a dark, sinister price.",
+    "release_year": 2026,
+    "images": [
+      {
+        "id": "c81bc39c-56c1-4e33-aded-6c38ef5b9f18",
+        "path": "/mnt/external-drive/streaming-service/assets/obsession-c3064dca/poster/obsession-c3064dca-poster-01.webp",
+        "image_type": "poster"
+      }
+    ],
+    "genres": [
+      {
+        "id": "f25cf68d-cfca-4893-92eb-52f98474d144",
+        "name": "Horror"
+      }
+    ],
+    "credits": null
+  },
+  {
+    "id": "c451c214-26d8-4f3c-95eb-f9c197e854d2",
+    "title": "Blue Valentine",
+    "media_type": "movie",
+    "plot": "A couple cannot halt the downward spiral of their marriage.",
+    "release_year": 2011,
+    "images": [
+      {
+        "id": "cd94a2c9-45e8-46ca-a7e1-6a9d9ee2a6a2",
+        "path": "/mnt/external-drive/streaming-service/assets/blue-valentine-c451c214/poster/blue-valentine-c451c214-poster-01.jpg",
+        "image_type": "poster"
+      }
+    ],
+    "genres": [
+      {
+        "id": "7c703d9c-c145-44ab-a254-a3dfe6febd67",
+        "name": "Drama"
+      }
+    ],
+    "credits": null
+  }
+]

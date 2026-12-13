@@ -1,0 +1,93 @@
+{
+  "id": "c451c214-26d8-4f3c-95eb-f9c197e854d2",
+  "title": "Blue Valentine",
+  "media_type": "movie",
+  "plot": "A couple cannot halt the downward spiral of their marriage.",
+  "release_year": 2011,
+  "images": [
+    {
+      "id": "09ab72ae-5c48-4c9d-9ba3-41c88b1b786c",
+      "path": "/mnt/external-drive/streaming-service/assets/blue-valentine-c451c214/cover/blue-valentine-c451c214-cover-01.jpg",
+      "image_type": "cover"
+    },
+    {
+      "id": "147fbfd9-62c7-4104-aef0-638778cfefa4",
+      "path": "/mnt/external-drive/streaming-service/assets/blue-valentine-c451c214/poster/blue-valentine-c451c214-poster-02.jpg",
+      "image_type": "poster"
+    },
+    {
+      "id": "5152a30b-a20f-4943-a842-af77373ed19a",
+      "path": "/mnt/external-drive/streaming-service/assets/blue-valentine-c451c214/cover/blue-valentine-c451c214-cover-02.jpg",
+      "image_type": "cover"
+    },
+    {
+      "id": "8c5b3a0b-c928-4ebb-b9ae-30fa6f068ebf",
+      "path": "/mnt/external-drive/streaming-service/assets/blue-valentine-c451c214/poster/blue-valentine-c451c214-poster-03.jpg",
+      "image_type": "poster"
+    },
+    {
+      "id": "cd94a2c9-45e8-46ca-a7e1-6a9d9ee2a6a2",
+      "path": "/mnt/external-drive/streaming-service/assets/blue-valentine-c451c214/poster/blue-valentine-c451c214-poster-01.jpg",
+      "image_type": "poster"
+    },
+    {
+      "id": "d8e65ee8-991c-4c47-8028-7f78ca444945",
+      "path": "/mnt/external-drive/streaming-service/assets/blue-valentine-c451c214/cover/blue-valentine-c451c214-cover-03.jpg",
+      "image_type": "cover"
+    }
+  ],
+  "genres": [
+    {
+      "id": "7c703d9c-c145-44ab-a254-a3dfe6febd67",
+      "name": "Drama"
+    },
+    {
+      "id": "5f570e78-f2fc-4df0-88ab-f9531feb4f40",
+      "name": "Romance"
+    }
+  ],
+  "credits": [
+    {
+      "person_id": "e003ec7f-fa81-4228-86e0-956adeb7d260",
+      "name": "Ryan Gosling",
+      "credit_type": "actor",
+      "position": 0
+    },
+    {
+      "person_id": "34c58d9e-de99-42b9-9931-dc54a0631722",
+      "name": "Michelle Williams",
+      "credit_type": "actor",
+      "position": 1
+    },
+    {
+      "person_id": "ec15d3c6-fd2c-491a-a4d1-532c2ed4cece",
+      "name": "John Doman",
+      "credit_type": "actor",
+      "position": 2
+    },
+    {
+      "person_id": "86a25547-fdc4-45d7-85f4-9ed273cbb8b2",
+      "name": "Derek Cianfrance",
+      "credit_type": "director",
+      "position": 0
+    },
+    {
+      "person_id": "86a25547-fdc4-45d7-85f4-9ed273cbb8b2",
+      "name": "Derek Cianfrance",
+      "credit_type": "writer",
+      "position": 0
+    },
+    {
+      "person_id": "ffe2cdb6-59da-484a-b882-0a7e5d6e5d2c",
+      "name": "Joey Curtis",
+      "credit_type": "writer",
+      "position": 1
+    },
+    {
+      "person_id": "ef6a889e-8253-4b1b-a321-26d755682123",
+      "name": "Cami Delavigne",
+      "credit_type": "writer",
+      "position": 2
+    }
+  ]
+}

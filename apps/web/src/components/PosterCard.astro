@@ -13,7 +13,7 @@ const { title, portrait, isSaved } = Astro.props;
 ---
 
 <article class="poster-card">
-    <a aria-label={`View details for ${title.name}`} class="poster-card__link">
+    <a href={`/titles/${title.id}`} class="poster-card__link">
         <!-- Artwork -->
         <div
             class:list={[
@@ -23,29 +23,24 @@ const { title, portrait, isSaved } = Astro.props;
                     : "poster-card__stack--landscape",
             ]}
         >
-            {title.artwork.map(({ poster, wallpaper }, index) => {
-                const artwork = portrait ? poster : wallpaper;
-
-                return (
+            {title.images
+                ?.filter((image) => image.image_type === "poster")
+                .slice(0, 1)
+                .map((image) => (
                     <img
-                        src={artwork.preview}
-                        alt=""
+                        src={image.path}
+                        alt={`Poster for ${title.title}`}
                         loading="lazy"
                         decoding="async"
-                        style={{ "--frame-index": index }}
-                        class:list={[
-                            "poster-card__image",
-                            index === 0 && "poster-card__image--primary",
-                        ]}
+                        class="poster-card__image poster-card__image--primary"
                     />
-                );
-            })}
+                ))}
 
             <!-- Gradient overlay -->
             <div aria-hidden="true" class="poster-card__overlay" />
 
             <!-- Hover action -->
-            <span
+            <!-- <span
                 aria-hidden="true"
                 class:list={[
                     "poster-card__action",
@@ -58,33 +53,22 @@ const { title, portrait, isSaved } = Astro.props;
                     <path d="M6 18 18 6M8 6h10v10" />
                 </Icon>
             </span>
-
+ -->
             <!-- Content type badge -->
             {portrait && (
-                <span class="poster-card__badge">
-                    {title.original ? "Original" : title.kind}
-                </span>
+                <span class="poster-card__badge">{title.media_type}</span>
             )}
 
             <!-- Watch progress -->
-            {title.progress && (
-                <div aria-hidden="true" class="poster-card__progress">
-                    <div
-                        class="poster-card__progress-fill"
-                        style={{ width: `${title.progress.percent}%` }}
-                    />
-                </div>
-            )}
         </div>
 
         <!-- Title information -->
         <div class="poster-card__info">
-            <h3 class="poster-card__title">{title.name}</h3>
+            <h3 class="poster-card__title">{title.title}</h3>
 
             <p class="poster-card__metadata">
-                <span class="poster-card__match">{title.match}% match</span>
-
-                {title.progress?.label ?? `${title.year} · ${title.genre}`}
+                {title.release_year} ·{" "}
+                {title.genres?.map((genre) => genre.name).join(", ") ?? ""}
             </p>
         </div>
     </a>
@@ -96,7 +80,7 @@ const { title, portrait, isSaved } = Astro.props;
             "poster-card__save-button",
             isSaved && "poster-card__save-button--saved",
         ]}
-        aria-label={`Save ${title.name} to My List`}
+        aria-label={`Save ${title.title} to My List`}
         aria-pressed={isSaved}
     >
         <Icon class="poster-card__save-icon">
