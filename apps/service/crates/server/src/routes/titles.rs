@@ -24,12 +24,23 @@ pub async fn get_titles(
 
     // Images must always return a vector of images, even if empty.
     // Execution could not fail if images are not found, or db failed.
-    let images = db.get_title_posters(&titles.iter().map(|f| &f.id).collect::<Vec<&String>>())?;
+    let title_ids = &titles
+        .iter()
+        .map(|title| &title.id)
+        .collect::<Vec<&String>>();
+
+    let images = db.get_title_posters(title_ids)?;
+    let genres = db.get_title_genres(title_ids, 1)?;
 
     for title in &mut titles {
         let image = images.get(&title.id);
         if let Some(image) = image {
             title.images = Some(vec![image.clone()]);
+        }
+
+        let genre = genres.get(&title.id);
+        if let Some(genre) = genre {
+            title.genres = Some(genre.clone());
         }
     }
     Ok(Json(titles))

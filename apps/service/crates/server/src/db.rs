@@ -162,6 +162,63 @@ impl Database {
         Ok(images)
     }
 
+    pub fn get_title_genres(
+        &self,
+        title_ids: &[&String],
+        limit: u32,
+    ) -> Result<HashMap<String, Vec<Genre>>, DatabaseError> {
+        if title_ids.is_empty() || limit == 0 {
+            return Ok(HashMap::new());
+        }
+
+        let conn = self.pool.get()?;
+        let placeholders = vec!["?"; title_ids.len()].join(", ");
+        let query = format!(
+            "SELECT title_id, id, name
+             FROM (
+                 SELECT
+                     tg.title_id,
+                     g.id,
+                     g.name,
+                     ROW_NUMBER() OVER (
+                         PARTITION BY tg.title_id
+                         ORDER BY tg.position, g.name
+                     ) AS genre_rank
+                 FROM title_genres AS tg
+                 JOIN genres AS g ON g.id = tg.genre_id
+                 WHERE tg.title_id IN ({})
+             )
+             WHERE genre_rank <= ?
+             ORDER BY title_id, genre_rank",
+            placeholders
+        );
+
+        let mut stmt = conn.prepare(&query)?;
+        let mut params = rusqlite::params_from_iter(
+            title_ids
+                .iter()
+                .map(|title_id| *title_id as &dyn rusqlite::ToSql)
+                .chain(std::iter::once(&limit as &dyn rusqlite::ToSql)),
+        );
+        let rows = stmt.query_map(params, |row| {
+            Ok((
+                row.get::<_, String>(0)?,
+                Genre {
+                    id: row.get(1)?,
+                    name: row.get(2)?,
+                },
+            ))
+        })?;
+
+        let mut genres_by_title: HashMap<String, Vec<Genre>> = HashMap::new();
+        for row in rows {
+            let (title_id, genre) = row?;
+            genres_by_title.entry(title_id).or_default().push(genre);
+        }
+
+        Ok(genres_by_title)
+    }
+
     // TODO: Implement filter to get cover or poster
     pub fn get_title_posters(
         &self,
