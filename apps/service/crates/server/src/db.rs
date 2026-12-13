@@ -21,6 +21,18 @@ impl Database {
         Ok(Self { pool })
     }
 
+    pub fn get_image(&self, id: &str) -> Result<ImageFile, DatabaseError> {
+        let conn = self.pool.get()?;
+        let mut stmt = conn.prepare("SELECT path, mime_type FROM images WHERE id = ?")?;
+        let image = stmt.query_row([id], |row| {
+            Ok(ImageFile {
+                path: row.get(0)?,
+                mime_type: row.get(1)?,
+            })
+        })?;
+        Ok(image)
+    }
+
     pub fn get_media(&self, id: &String) -> Result<MediaFile, DatabaseError> {
         let conn = self.pool.get()?;
 
@@ -281,6 +293,12 @@ fn parse_image_type_param(image_type: &Option<ImageType>) -> Option<&str> {
         Some(ImageType::Poster) => Some("poster"),
         None => None,
     }
+}
+
+#[derive(Debug)]
+pub struct ImageFile {
+    pub path: String,
+    pub mime_type: String,
 }
 
 #[derive(Deserialize, Debug)]

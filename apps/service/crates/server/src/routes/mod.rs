@@ -2,6 +2,7 @@ use rusqlite::types::{FromSql, FromSqlResult};
 use serde::{Deserialize, Serialize};
 
 mod helpers;
+pub mod images;
 pub mod stream;
 pub mod titles;
 

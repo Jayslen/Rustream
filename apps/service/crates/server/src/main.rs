@@ -4,7 +4,7 @@ mod db;
 mod errors;
 mod routes;
 
-use routes::stream;
+use routes::{images, stream};
 
 use crate::routes::titles;
 
@@ -12,6 +12,7 @@ use crate::routes::titles;
 async fn main() {
     let db = db::Database::new().expect("Erro while initilizing db");
     let app = Router::new()
+        .route("/images/{image_id}", routing::get(images::get_image))
         .route("/watch/{title_id}", routing::get(stream::watch_route))
         .route("/titles", routing::get(titles::get_titles))
         .route("/title/{title_i}", routing::get(titles::get_title))
