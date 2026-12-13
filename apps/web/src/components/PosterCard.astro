@@ -13,8 +13,7 @@ const { title, portrait, isSaved } = Astro.props;
 ---
 
 <article class="poster-card">
-    <a href={`/titles/${title.id}`} class="poster-card__link">
-        <!-- Artwork -->
+    <a href={`/title/${title.id}`} class="poster-card__link">
         <div
             class:list={[
                 "poster-card__stack",
@@ -28,7 +27,7 @@ const { title, portrait, isSaved } = Astro.props;
                 .slice(0, 1)
                 .map((image) => (
                     <img
-                        src={image.path}
+                        src={`${import.meta.env.PUBLIC_API}/images/${image.id}`}
                         alt={`Poster for ${title.title}`}
                         loading="lazy"
                         decoding="async"
@@ -39,7 +38,6 @@ const { title, portrait, isSaved } = Astro.props;
             <!-- Gradient overlay -->
             <div aria-hidden="true" class="poster-card__overlay" />
 
-            <!-- Hover action -->
             <!-- <span
                 aria-hidden="true"
                 class:list={[
@@ -54,12 +52,9 @@ const { title, portrait, isSaved } = Astro.props;
                 </Icon>
             </span>
  -->
-            <!-- Content type badge -->
             {portrait && (
                 <span class="poster-card__badge">{title.media_type}</span>
             )}
-
-            <!-- Watch progress -->
         </div>
 
         <!-- Title information -->

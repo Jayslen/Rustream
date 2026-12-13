@@ -3,11 +3,16 @@ import "../styles/header.css";
 
 const pathname = Astro.url.pathname;
 const navItems = [
-    { name: "Home", path: "/", active: pathname === "/" },
+    { name: "Home", path: "/", active: true },
     {
-        name: "Titles",
+        name: "Movies",
         path: "#",
-        active: true,
+        active: false,
+    },
+    {
+        name: "Series",
+        path: "",
+        active: false,
     },
 ];
 ---
