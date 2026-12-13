@@ -1,0 +1,41 @@
+---
+import "../styles/header.css";
+
+const pathname = Astro.url.pathname;
+const navItems = [
+    { name: "Home", path: "/", active: pathname === "/" },
+    {
+        name: "Titles",
+        path: "#",
+        active: true,
+    },
+];
+---
+
+<header class="header">
+    <div class="header__inner">
+        <a href={"/"} class="header__brand" aria-label="Ruststream home">
+            <img
+                src="/assets/logo.svg"
+                width={34}
+                height={34}
+                alt=""
+                class="header__logo"
+            />
+            <span class="header__wordmark">
+                rust<span class="header__wordmark-accent">stream</span>
+            </span>
+        </a>
+        <nav aria-label="Main navigation" class="header__nav">
+            {navItems.map(({ name, path, active }) => (
+                <a
+                    href={path}
+                    aria-current={active ? "page" : undefined}
+                    class={`header__link ${name === "Home" ? "header__link--home" : ""}`}
+                >
+                    {name}
+                </a>
+            ))}
+        </nav>
+    </div>
+</header>

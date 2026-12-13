@@ -1,0 +1,131 @@
+/* library-section section */
+
+.library-section {
+    position: relative;
+    font-family: var(--font-sans);
+    z-index: 10;
+
+    max-width: 1500px;
+    margin: -56px auto 0;
+    padding: 0 20px 80px;
+
+    display: flex;
+    flex-direction: column;
+    /*gap: 64px;*/
+}
+
+/* Header */
+
+.library-section__header {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 20px;
+}
+
+.library-section__heading-group {
+    display: flex;
+    flex-direction: column;
+}
+
+.library-section__eyebrow {
+    margin-bottom: 8px;
+    color: #e87550;
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.24em;
+}
+
+.library-section__title {
+    color: white;
+    font-size: 20px;
+    font-weight: 600;
+    letter-spacing: -0.025em;
+}
+
+/* Browse link */
+
+.library-section__browse {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    gap: 6px;
+
+    color: #a6a19b;
+    font-size: 12px;
+    font-weight: 600;
+    text-decoration: none;
+
+    transition: color 180ms ease;
+    cursor: pointer;
+}
+
+.library-section__browse:hover {
+    color: white;
+}
+
+.library-section__browse-icon {
+    width: 14px;
+    height: 14px;
+}
+
+/* Grid */
+
+.library-section__grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 12px;
+    row-gap: 32px;
+}
+
+.library-section__item {
+    position: relative;
+    min-width: 0;
+}
+
+/* Ranking number */
+
+.library-section__number {
+    position: absolute;
+    z-index: 10;
+    top: -16px;
+    left: -4px;
+
+    color: rgba(255, 255, 255, 0.12);
+    font-family: var(--font-serif);
+    font-size: 48px;
+    font-style: italic;
+
+    pointer-events: none;
+}
+
+/* Responsive */
+
+@media (min-width: 640px) {
+    .library-section {
+        padding-right: 32px;
+        padding-left: 32px;
+    }
+
+    .library-section__title {
+        font-size: 24px;
+    }
+
+    .library-section__grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        column-gap: 16px;
+    }
+}
+
+@media (min-width: 1024px) {
+    .library-section {
+        padding-right: 48px;
+        padding-left: 48px;
+    }
+
+    .library-section__grid {
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+    }
+}

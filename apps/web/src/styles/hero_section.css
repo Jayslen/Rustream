@@ -1,0 +1,248 @@
+.hero {
+    position: relative;
+    font-family: var(--font-sans);
+    min-height: 720px;
+    overflow: hidden;
+    padding-top: 72px;
+}
+
+.hero__background {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 68% top;
+}
+
+.hero__gradient {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+}
+
+.hero__gradient--horizontal {
+    background: linear-gradient(
+        90deg,
+        #0c0c0b 0%,
+        rgba(12, 12, 11, 0.94) 23%,
+        rgba(12, 12, 11, 0.22) 67%,
+        rgba(12, 12, 11, 0.48) 100%
+    );
+}
+
+.hero__gradient--bottom {
+    background: linear-gradient(
+        0deg,
+        #0c0c0b 0%,
+        transparent 36%
+    );
+}
+
+/* Content */
+
+.hero__content {
+    position: relative;
+    display: flex;
+    align-items: center;
+    max-width: 1500px;
+    min-height: 648px;
+    margin: 0 auto;
+    padding: 64px 48px 96px;
+}
+
+.hero__details {
+    max-width: 576px;
+}
+
+/* Eyebrow */
+
+.hero__eyebrow {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 24px;
+
+    color: #e87550;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.28em;
+}
+
+.hero__eyebrow-line {
+    width: 32px;
+    height: 1px;
+    background-color: #e85d32;
+}
+
+/* Title */
+
+.hero__title {
+    color: white;
+    font-size: 4.5rem;
+    font-weight: 600;
+    line-height: 0.9;
+    letter-spacing: -0.065em;
+}
+
+.hero__title-accent {
+    color: #cf5935;
+    font-family: var(--font-serif);
+    font-style: italic;
+}
+
+/* Metadata */
+
+.hero__metadata {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+    margin-top: 28px;
+
+    color: #bbb6b0;
+    font-size: 14px;
+}
+
+.hero__genre {
+    color: #e87550;
+    font-weight: 600;
+}
+
+.hero__rating {
+    padding: 2px 6px;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 4px;
+    font-size: 10px;
+}
+
+/* Description */
+
+.hero__description {
+    max-width: 512px;
+    margin-top: 20px;
+
+    color: #a6a19b;
+    font-size: 15px;
+    line-height: 1.75;
+}
+
+/* Actions */
+
+.hero__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+    margin-top: 32px;
+}
+
+.hero__button {
+    display: flex;
+    height: 48px;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding: 0 24px;
+    border-radius: 8px;
+
+    font-size: 14px;
+    text-decoration: none;
+    transition: background-color 180ms ease;
+    cursor: pointer;
+}
+
+.hero__button-icon {
+    width: 16px;
+    height: 16px;
+}
+
+.hero__button--primary {
+    background-color: #e87550;
+    color: #18100e;
+    font-weight: 700;
+    box-shadow: 0 10px 35px rgba(232, 93, 50, 0.22);
+}
+
+.hero__button--primary:hover {
+    background-color: #ff936e;
+}
+
+.hero__button--secondary {
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    background-color: rgba(255, 255, 255, 0.08);
+    color: white;
+    font-weight: 600;
+    backdrop-filter: blur(8px);
+}
+
+.hero__button--secondary:hover {
+    background-color: rgba(255, 255, 255, 0.13);
+}
+
+/* Scroll indicator */
+
+.hero__scroll {
+    position: absolute;
+    right: 32px;
+    bottom: 96px;
+
+    display: none;
+    align-items: center;
+    gap: 12px;
+
+    color: rgba(255, 255, 255, 0.45);
+    font-size: 10px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.2em;
+}
+
+.hero__scroll-line {
+    width: 48px;
+    height: 1px;
+    background-color: rgba(255, 255, 255, 0.2);
+}
+
+/* Responsive */
+
+@media (min-width: 640px) {
+    .hero__content {
+        padding-right: 32px;
+        padding-left: 32px;
+    }
+
+    .hero__title {
+        font-size: 4.5rem;
+    }
+
+    .hero__button {
+        padding-right: 24px;
+        padding-left: 24px;
+    }
+}
+
+@media (min-width: 1024px) {
+    .hero__title {
+        font-size: 5.5rem;
+    }
+
+    .hero__scroll {
+        display: flex;
+    }
+}
+
+@media (max-width: 639px) {
+    .hero__content {
+        padding: 48px 20px 96px;
+    }
+
+    .hero__title {
+        font-size: 2.25rem;
+    }
+
+    .hero__details {
+        max-width: 100%;
+    }
+}

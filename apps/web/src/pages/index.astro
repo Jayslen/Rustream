@@ -1,10 +1,118 @@
 ---
 import Layout from "../layouts/Layout.astro";
+import { featured, trending } from "../../catalog";
+import PosterCard from "../components/PosterCard.astro";
+import Icon from "../components/Icon.astro";
 
-// Welcome to Astro! Wondering what to do next? Check out the Astro documentation at https://docs.astro.build
-// Don't want to use any of this? Delete everything in this file, the `assets`, `components`, and `layouts` directories, and start fresh.
+import "../styles/hero_section.css";
+import "../styles/titles_section.css";
+
+function splitTitle(name: string): string[] {
+    const words = name.split(" ");
+
+    if (words[0].length < 8) {
+        return [name];
+    }
+
+    const middle = Math.ceil(words.length / 2);
+
+    return [words.slice(0, middle).join(" "), words.slice(middle).join(" ")];
+}
+
+const nameParts = splitTitle(featured.name);
 ---
 
 <Layout>
-    <h1>Welcome to the Streaming Service</h1>
+    <section class="hero">
+        <img
+            src={featured.artwork[0].wallpaper.src}
+            alt="Astronaut watching a burning eclipse over an alien ocean"
+            class="hero__background"
+        />
+
+        <div class="hero__gradient hero__gradient--horizontal"></div>
+        <div class="hero__gradient hero__gradient--bottom"></div>
+
+        <section class="hero__content">
+            <div class="hero__details">
+                <div class="hero__eyebrow">
+                    <span class="hero__eyebrow-line"></span>
+                    <span>Ruststream original</span>
+                </div>
+
+                <h1 class="hero__title">
+                    {nameParts[0]}
+                    <br />
+                    <span class="hero__title-accent">{nameParts[1]}</span>
+                </h1>
+
+                <ul class="hero__metadata">
+                    <li class="hero__genre">Drama</li>
+                    <li>{featured.year}</li>
+                    <li class="hero__rating">{featured.rating}</li>
+                    <li>{featured.length}</li>
+                </ul>
+
+                <p class="hero__description">{featured.description}</p>
+
+                <footer class="hero__actions">
+                    <a class="hero__button hero__button--primary">
+                        View details
+                        <Icon class="hero__button-icon">
+                            <path d="M5 12h14m-6-6 6 6-6 6" />
+                        </Icon>
+                    </a>
+
+                    <button
+                        type="button"
+                        class="hero__button hero__button--secondary"
+                    >
+                        <Icon class="hero__button-icon hero__button-icon--check">
+                            {true ? (
+                                <path d="m5 12 4 4L19 6" />
+                            ) : (
+                                <path d="M12 5v14M5 12h14" />
+                            )}
+                        </Icon>
+                        My List
+                    </button>
+                </footer>
+            </div>
+        </section>
+
+        <div class="hero__scroll">
+            <span>Scroll to explore</span>
+            <span class="hero__scroll-line"></span>
+        </div>
+    </section>
+    <section aria-labelledby="library-heading" class="library-section">
+        <div class="library-section__header">
+            <div class="library-section__heading-group">
+                <p class="library-section__eyebrow">Your library</p>
+
+                <h2 id="library-heading" class="library-section__title">
+                    Browse titles
+                </h2>
+            </div>
+
+            <a class="library-section__browse">
+                Browse titles
+                <Icon class="library-section__browse-icon">
+                    <path d="m9 18 6-6-6-6" />
+                </Icon>
+            </a>
+        </div>
+
+        <div class="library-section__grid">
+            {trending.map((title, index) => (
+                <div class="library-section__item">
+                    <span aria-hidden="true" class="library-section__number">
+                        {index + 1}
+                    </span>
+
+                    <PosterCard portrait title={title} />
+                </div>
+            ))}
+        </div>
+    </section>
 </Layout>

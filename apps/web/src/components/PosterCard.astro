@@ -1,0 +1,110 @@
+---
+import type { Title } from "../../catalog";
+import Icon from "../components/Icon.astro";
+
+import "../styles/poster_card.css";
+
+interface Props {
+    title: Title;
+    portrait?: boolean;
+    isSaved?: boolean;
+}
+const { title, portrait, isSaved } = Astro.props;
+---
+
+<article class="poster-card">
+    <a aria-label={`View details for ${title.name}`} class="poster-card__link">
+        <!-- Artwork -->
+        <div
+            class:list={[
+                "poster-card__stack",
+                portrait
+                    ? "poster-card__stack--portrait"
+                    : "poster-card__stack--landscape",
+            ]}
+        >
+            {title.artwork.map(({ poster, wallpaper }, index) => {
+                const artwork = portrait ? poster : wallpaper;
+
+                return (
+                    <img
+                        src={artwork.preview}
+                        alt=""
+                        loading="lazy"
+                        decoding="async"
+                        style={{ "--frame-index": index }}
+                        class:list={[
+                            "poster-card__image",
+                            index === 0 && "poster-card__image--primary",
+                        ]}
+                    />
+                );
+            })}
+
+            <!-- Gradient overlay -->
+            <div aria-hidden="true" class="poster-card__overlay" />
+
+            <!-- Hover action -->
+            <span
+                aria-hidden="true"
+                class:list={[
+                    "poster-card__action",
+                    title.progress
+                        ? "poster-card__action--progress"
+                        : "poster-card__action--default",
+                ]}
+            >
+                <Icon class="poster-card__action-icon">
+                    <path d="M6 18 18 6M8 6h10v10" />
+                </Icon>
+            </span>
+
+            <!-- Content type badge -->
+            {portrait && (
+                <span class="poster-card__badge">
+                    {title.original ? "Original" : title.kind}
+                </span>
+            )}
+
+            <!-- Watch progress -->
+            {title.progress && (
+                <div aria-hidden="true" class="poster-card__progress">
+                    <div
+                        class="poster-card__progress-fill"
+                        style={{ width: `${title.progress.percent}%` }}
+                    />
+                </div>
+            )}
+        </div>
+
+        <!-- Title information -->
+        <div class="poster-card__info">
+            <h3 class="poster-card__title">{title.name}</h3>
+
+            <p class="poster-card__metadata">
+                <span class="poster-card__match">{title.match}% match</span>
+
+                {title.progress?.label ?? `${title.year} · ${title.genre}`}
+            </p>
+        </div>
+    </a>
+
+    <!-- My List button -->
+    <button
+        type="button"
+        class:list={[
+            "poster-card__save-button",
+            isSaved && "poster-card__save-button--saved",
+        ]}
+        aria-label={`Save ${title.name} to My List`}
+        aria-pressed={isSaved}
+    >
+        <Icon class="poster-card__save-icon">
+            {isSaved ? (
+                <path d="m5 12 4 4L19 6" />
+            ) : (
+                <path d="M12 5v14M5 12h14" />
+            )}
+        </Icon>
+    </button>
+</article>
