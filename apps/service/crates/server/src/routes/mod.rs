@@ -33,13 +33,24 @@ impl FromSql for ImageType {
 #[derive(Deserialize, Serialize, Debug, Clone)]
 pub struct Title {
     pub id: String,
-    pub titlte: String,
+    pub title: String,
     pub media_type: String,
     pub plot: String,
     pub release_year: i32,
     pub images: Option<Vec<TitleImages>>,
     pub genres: Option<Vec<Genre>>,
     pub credits: Option<Vec<Credit>>,
+}
+
+#[derive(Deserialize, Serialize, Debug, Clone)]
+// Remember there are some changes in the stash
+pub struct ShortTitle {
+    pub id: String,
+    pub title: String,
+    pub release_year: i32,
+    pub media_type: String,
+    pub images: Option<Vec<TitleImages>>,
+    pub genres: Option<Vec<Genre>>,
 }
 
 #[derive(Deserialize, Serialize, Debug, Clone)]

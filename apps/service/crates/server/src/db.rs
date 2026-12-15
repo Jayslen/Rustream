@@ -1,6 +1,6 @@
 use std::collections::HashMap;
 
-use crate::routes::{Credit, Genre, ImageType, Title, TitleImages};
+use crate::routes::{Credit, Genre, ImageType, ShortTitle, Title, TitleImages};
 use library::get_config;
 use r2d2::Pool;
 use r2d2_sqlite::SqliteConnectionManager;
@@ -50,24 +50,22 @@ impl Database {
         Ok(media_file)
     }
 
-    pub fn get_titles(&self, limit: u32, offset: u32) -> Result<Vec<Title>, DatabaseError> {
+    pub fn get_titles(&self, limit: u32, offset: u32) -> Result<Vec<ShortTitle>, DatabaseError> {
         let conn = self.pool.get()?;
-        let mut stmt = conn
-            .prepare("SELECT id, title, type, plot, release_year FROM titles LIMIT ? OFFSET ?")?;
+        let mut stmt =
+            conn.prepare("SELECT id, title, type, release_year FROM titles LIMIT ? OFFSET ?")?;
         let titles = stmt
             .query_map(rusqlite::params![limit, offset], |row| {
-                Ok(Title {
+                Ok(ShortTitle {
                     id: row.get(0)?,
-                    titlte: row.get(1)?,
+                    title: row.get(1)?,
                     media_type: row.get(2)?,
-                    plot: row.get(3)?,
-                    release_year: row.get(4)?,
+                    release_year: row.get(3)?,
                     images: None,
                     genres: None,
-                    credits: None,
                 })
             })?
-            .collect::<Result<Vec<Title>, r2d2_sqlite::rusqlite::Error>>()
+            .collect::<Result<Vec<ShortTitle>, r2d2_sqlite::rusqlite::Error>>()
             .map_err(DatabaseError::from)?;
         Ok(titles)
     }
@@ -79,7 +77,7 @@ impl Database {
         let title = stmt.query_row([id], |row| {
             Ok(Title {
                 id: row.get(0)?,
-                titlte: row.get(1)?,
+                title: row.get(1)?,
                 media_type: row.get(2)?,
                 plot: row.get(3)?,
                 release_year: row.get(4)?,

@@ -4,8 +4,8 @@ use axum::{
 };
 use serde::Deserialize;
 
-use crate::errors::response::AppError;
 use crate::{db::Database, routes::Title};
+use crate::{errors::response::AppError, routes::ShortTitle};
 
 #[derive(Deserialize)]
 pub struct TitlesQuery {
@@ -17,7 +17,7 @@ pub struct TitlesQuery {
 pub async fn get_titles(
     State(db): State<Database>,
     Query(query): Query<TitlesQuery>,
-) -> Result<Json<Vec<Title>>, AppError> {
+) -> Result<Json<Vec<ShortTitle>>, AppError> {
     let limit = query.limit.unwrap_or(10);
     let offset = query.offset.unwrap_or(0);
     let mut titles = db.get_titles(limit, offset)?;
