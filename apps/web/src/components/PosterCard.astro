@@ -1,5 +1,5 @@
 ---
-import type { Title } from "../../catalog";
+import { titlePath, type Title } from "../../catalog";
 import Icon from "../components/Icon.astro";
 
 import "../styles/poster_card.css";
@@ -13,7 +13,7 @@ const { title, portrait, isSaved } = Astro.props;
 ---
 
 <article class="poster-card">
-    <a href={`/title/${title.id}`} class="poster-card__link">
+    <a href={titlePath(title)} class="poster-card__link">
         <div
             class:list={[
                 "poster-card__stack",

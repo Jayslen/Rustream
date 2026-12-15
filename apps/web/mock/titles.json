@@ -10,15 +10,84 @@
         "id": "132235c1-ec9c-4fb3-9878-af268fd2b5b3",
         "path": "/mnt/external-drive/streaming-service/assets/la-la-land-4fa6d6ae/poster/la-la-land-4fa6d6ae-poster-01.webp",
         "image_type": "poster"
+      },
+      {
+        "id": "3d89fb70-56c5-4422-b828-82ef6bac67c0",
+        "path": "/mnt/external-drive/streaming-service/assets/la-la-land-4fa6d6ae/cover/la-la-land-4fa6d6ae-cover-03.jpg",
+        "image_type": "cover"
+      },
+      {
+        "id": "80d99772-e7a7-4e40-be49-8b3e8f389d0c",
+        "path": "/mnt/external-drive/streaming-service/assets/la-la-land-4fa6d6ae/poster/la-la-land-4fa6d6ae-poster-02.webp",
+        "image_type": "poster"
+      },
+      {
+        "id": "8811c99b-d2e1-4841-8150-b77f7d4c3ed4",
+        "path": "/mnt/external-drive/streaming-service/assets/la-la-land-4fa6d6ae/cover/la-la-land-4fa6d6ae-cover-01.jpg",
+        "image_type": "cover"
+      },
+      {
+        "id": "ba4f87db-7043-4c08-936b-c0118f7fefc2",
+        "path": "/mnt/external-drive/streaming-service/assets/la-la-land-4fa6d6ae/cover/la-la-land-4fa6d6ae-cover-02.jpg",
+        "image_type": "cover"
+      },
+      {
+        "id": "ece1f6f8-5f04-4e9e-a2e7-d24803b1b245",
+        "path": "/mnt/external-drive/streaming-service/assets/la-la-land-4fa6d6ae/poster/la-la-land-4fa6d6ae-poster-03.webp",
+        "image_type": "poster"
+      },
+      {
+        "id": "f945d7bb-46f4-4c88-87bd-2da72859e183",
+        "path": "/mnt/external-drive/streaming-service/assets/la-la-land-4fa6d6ae/poster/la-la-land-4fa6d6ae-poster-04.webp",
+        "image_type": "poster"
       }
     ],
     "genres": [
       {
         "id": "cb8a7cbd-9742-4bd4-8ece-1d492d8cbeab",
         "name": "Comedy"
+      },
+      {
+        "id": "7c703d9c-c145-44ab-a254-a3dfe6febd67",
+        "name": "Drama"
+      },
+      {
+        "id": "8d64de6b-1347-4f64-b4c6-409c37f96f8a",
+        "name": "Music"
       }
     ],
-    "credits": null
+    "credits": [
+      {
+        "person_id": "e003ec7f-fa81-4228-86e0-956adeb7d260",
+        "name": "Ryan Gosling",
+        "credit_type": "actor",
+        "position": 0
+      },
+      {
+        "person_id": "f0c00c0b-f255-4dc1-bd9d-a21dbde97c9b",
+        "name": "Emma Stone",
+        "credit_type": "actor",
+        "position": 1
+      },
+      {
+        "person_id": "e84a1387-a088-4a48-817d-74a131e108c8",
+        "name": "Rosemarie DeWitt",
+        "credit_type": "actor",
+        "position": 2
+      },
+      {
+        "person_id": "75fb987c-7c24-4dbe-8387-ca803c46b7f0",
+        "name": "Damien Chazelle",
+        "credit_type": "director",
+        "position": 0
+      },
+      {
+        "person_id": "75fb987c-7c24-4dbe-8387-ca803c46b7f0",
+        "name": "Damien Chazelle",
+        "credit_type": "writer",
+        "position": 0
+      }
+    ]
   },
   {
     "id": "c3064dca-75fe-4055-976a-cbfed33a24f9",
@@ -27,6 +96,36 @@
     "plot": "After breaking the mysterious \"One Wish Willow\" to win his crush's heart, a hopeless romantic finds himself getting exactly what he asked for but soon discovers that some desires come at a dark, sinister price.",
     "release_year": 2026,
     "images": [
+      {
+        "id": "17009300-31ba-47ce-8102-7eda06f8becf",
+        "path": "/mnt/external-drive/streaming-service/assets/obsession-c3064dca/poster/obsession-c3064dca-poster-04.webp",
+        "image_type": "poster"
+      },
+      {
+        "id": "4d31655e-00f0-4b11-a7a4-0aae984c1f3e",
+        "path": "/mnt/external-drive/streaming-service/assets/obsession-c3064dca/cover/obsession-c3064dca-cover-02.webp",
+        "image_type": "cover"
+      },
+      {
+        "id": "75062a3c-6623-4548-8701-2cd8f8eb406d",
+        "path": "/mnt/external-drive/streaming-service/assets/obsession-c3064dca/cover/obsession-c3064dca-cover-01.webp",
+        "image_type": "cover"
+      },
+      {
+        "id": "7b0d2830-0e22-4762-b7f3-6a07981b54a2",
+        "path": "/mnt/external-drive/streaming-service/assets/obsession-c3064dca/cover/obsession-c3064dca-cover-03.webp",
+        "image_type": "cover"
+      },
+      {
+        "id": "7c2917c7-5ac4-414a-a05a-4bebe02d5be4",
+        "path": "/mnt/external-drive/streaming-service/assets/obsession-c3064dca/poster/obsession-c3064dca-poster-02.webp",
+        "image_type": "poster"
+      },
+      {
+        "id": "8a1a2336-41ed-432c-bcfa-e3694ce9ed19",
+        "path": "/mnt/external-drive/streaming-service/assets/obsession-c3064dca/poster/obsession-c3064dca-poster-03.webp",
+        "image_type": "poster"
+      },
       {
         "id": "c81bc39c-56c1-4e33-aded-6c38ef5b9f18",
         "path": "/mnt/external-drive/streaming-service/assets/obsession-c3064dca/poster/obsession-c3064dca-poster-01.webp",
@@ -37,10 +136,46 @@
       {
         "id": "f25cf68d-cfca-4893-92eb-52f98474d144",
         "name": "Horror"
+      },
+      {
+        "id": "a4fd5f25-7685-4974-8783-43c18a52bceb",
+        "name": "Thriller"
       }
     ],
-    "credits": null
+    "credits": [
+      {
+        "person_id": "7e4ff5d9-de30-40a6-8654-369a44c52653",
+        "name": "Michael Johnston",
+        "credit_type": "actor",
+        "position": 0
+      },
+      {
+        "person_id": "32f7a5ee-c13e-40c3-8e68-774ed258b3b5",
+        "name": "Inde Navarrette",
+        "credit_type": "actor",
+        "position": 1
+      },
+      {
+        "person_id": "7272ec8a-0acc-4630-ad3f-2fbe40fd004c",
+        "name": "Cooper Tomlinson",
+        "credit_type": "actor",
+        "position": 2
+      },
+      {
+        "person_id": "0df55460-90ff-488d-8cd7-5c7c2edd28b7",
+        "name": "Curry Barker",
+        "credit_type": "director",
+        "position": 0
+      },
+      {
+        "person_id": "0df55460-90ff-488d-8cd7-5c7c2edd28b7",
+        "name": "Curry Barker",
+        "credit_type": "writer",
+        "position": 0
+      }
+    ]
   },
+
   {
     "id": "c451c214-26d8-4f3c-95eb-f9c197e854d2",
     "title": "Blue Valentine",
@@ -49,17 +184,165 @@
     "release_year": 2011,
     "images": [
       {
+        "id": "09ab72ae-5c48-4c9d-9ba3-41c88b1b786c",
+        "path": "/mnt/external-drive/streaming-service/assets/blue-valentine-c451c214/cover/blue-valentine-c451c214-cover-01.jpg",
+        "image_type": "cover"
+      },
+      {
+        "id": "147fbfd9-62c7-4104-aef0-638778cfefa4",
+        "path": "/mnt/external-drive/streaming-service/assets/blue-valentine-c451c214/poster/blue-valentine-c451c214-poster-02.jpg",
+        "image_type": "poster"
+      },
+      {
+        "id": "5152a30b-a20f-4943-a842-af77373ed19a",
+        "path": "/mnt/external-drive/streaming-service/assets/blue-valentine-c451c214/cover/blue-valentine-c451c214-cover-02.jpg",
+        "image_type": "cover"
+      },
+      {
+        "id": "8c5b3a0b-c928-4ebb-b9ae-30fa6f068ebf",
+        "path": "/mnt/external-drive/streaming-service/assets/blue-valentine-c451c214/poster/blue-valentine-c451c214-poster-03.jpg",
+        "image_type": "poster"
+      },
+      {
         "id": "cd94a2c9-45e8-46ca-a7e1-6a9d9ee2a6a2",
         "path": "/mnt/external-drive/streaming-service/assets/blue-valentine-c451c214/poster/blue-valentine-c451c214-poster-01.jpg",
+        "image_type": "poster"
+      },
+      {
+        "id": "d8e65ee8-991c-4c47-8028-7f78ca444945",
+        "path": "/mnt/external-drive/streaming-service/assets/blue-valentine-c451c214/cover/blue-valentine-c451c214-cover-03.jpg",
+        "image_type": "cover"
+      }
+    ],
+    "genres": [
+      { "id": "7c703d9c-c145-44ab-a254-a3dfe6febd67", "name": "Drama" },
+      { "id": "5f570e78-f2fc-4df0-88ab-f9531feb4f40", "name": "Romance" }
+    ],
+    "credits": [
+      {
+        "person_id": "e003ec7f-fa81-4228-86e0-956adeb7d260",
+        "name": "Ryan Gosling",
+        "credit_type": "actor",
+        "position": 0
+      },
+      {
+        "person_id": "34c58d9e-de99-42b9-9931-dc54a0631722",
+        "name": "Michelle Williams",
+        "credit_type": "actor",
+        "position": 1
+      },
+      {
+        "person_id": "ec15d3c6-fd2c-491a-a4d1-532c2ed4cece",
+        "name": "John Doman",
+        "credit_type": "actor",
+        "position": 2
+      },
+      {
+        "person_id": "86a25547-fdc4-45d7-85f4-9ed273cbb8b2",
+        "name": "Derek Cianfrance",
+        "credit_type": "director",
+        "position": 0
+      },
+      {
+        "person_id": "86a25547-fdc4-45d7-85f4-9ed273cbb8b2",
+        "name": "Derek Cianfrance",
+        "credit_type": "writer",
+        "position": 0
+      },
+      {
+        "person_id": "ffe2cdb6-59da-484a-b882-0a7e5d6e5d2c",
+        "name": "Joey Curtis",
+        "credit_type": "writer",
+        "position": 1
+      },
+      {
+        "person_id": "ef6a889e-8253-4b1b-a321-26d755682123",
+        "name": "Cami Delavigne",
+        "credit_type": "writer",
+        "position": 2
+      }
+    ]
+  },
+  {
+    "id": "08be07e8-f261-49c1-bc73-fa6459c36447",
+    "title": "Grave of the Fireflies",
+    "media_type": "movie",
+    "plot": "A young boy and his little sister struggle to survive in Japan during World War II.",
+    "release_year": 1989,
+    "images": [
+      {
+        "id": "051e5ef7-fdaa-4117-a59f-c02b325bf05f",
+        "path": "/mnt/external-drive/streaming-service/assets/grave-of-the-fireflies-08be07e8/cover/grave-of-the-fireflies-08be07e8-cover-01.jpg",
+        "image_type": "cover"
+      },
+      {
+        "id": "474c1726-ed50-4d7e-aaa5-39108a0d2660",
+        "path": "/mnt/external-drive/streaming-service/assets/grave-of-the-fireflies-08be07e8/cover/grave-of-the-fireflies-08be07e8-cover-02.jpg",
+        "image_type": "cover"
+      },
+      {
+        "id": "667fc231-abc3-49e5-9b0c-18d1114f27ea",
+        "path": "/mnt/external-drive/streaming-service/assets/grave-of-the-fireflies-08be07e8/poster/grave-of-the-fireflies-08be07e8-poster-02.jpg",
+        "image_type": "poster"
+      },
+      {
+        "id": "6c24c1a2-adb5-448d-8b2c-fc9698ed02a8",
+        "path": "/mnt/external-drive/streaming-service/assets/grave-of-the-fireflies-08be07e8/poster/grave-of-the-fireflies-08be07e8-poster-01.jpg",
+        "image_type": "poster"
+      },
+      {
+        "id": "a662e973-7548-43ca-8d03-9285d11251d2",
+        "path": "/mnt/external-drive/streaming-service/assets/grave-of-the-fireflies-08be07e8/cover/grave-of-the-fireflies-08be07e8-cover-03.jpg",
+        "image_type": "cover"
+      },
+      {
+        "id": "ce88b149-e31f-4b26-a73b-18439e2e714f",
+        "path": "/mnt/external-drive/streaming-service/assets/grave-of-the-fireflies-08be07e8/poster/grave-of-the-fireflies-08be07e8-poster-03.jpg",
         "image_type": "poster"
       }
     ],
     "genres": [
-      {
-        "id": "7c703d9c-c145-44ab-a254-a3dfe6febd67",
-        "name": "Drama"
-      }
+      { "id": "4e6dd89b-3f7b-4570-bc60-6486d2c31ef6", "name": "Animation" },
+      { "id": "7c703d9c-c145-44ab-a254-a3dfe6febd67", "name": "Drama" },
+      { "id": "7f67289e-655e-4c7d-8b6d-80576c01d414", "name": "War" }
     ],
-    "credits": null
+    "credits": [
+      {
+        "person_id": "5ff40306-2a96-4bc0-b742-3a76445b253e",
+        "name": "Tsutomu Tatsumi",
+        "credit_type": "actor",
+        "position": 0
+      },
+      {
+        "person_id": "4f40b7f2-7f58-4387-8e03-693fc695b9e1",
+        "name": "Ayano Shiraishi",
+        "credit_type": "actor",
+        "position": 1
+      },
+      {
+        "person_id": "cc35b8e4-f85e-454b-81a3-985c3d722fa7",
+        "name": "Akemi Yamaguchi",
+        "credit_type": "actor",
+        "position": 2
+      },
+      {
+        "person_id": "8410fd27-2a60-4747-8132-84c4dc830666",
+        "name": "Isao Takahata",
+        "credit_type": "director",
+        "position": 0
+      },
+      {
+        "person_id": "7aa7cd84-7d68-4696-8f17-9c95302797f9",
+        "name": "Akiyuki Nosaka",
+        "credit_type": "writer",
+        "position": 0
+      },
+      {
+        "person_id": "8410fd27-2a60-4747-8132-84c4dc830666",
+        "name": "Isao Takahata",
+        "credit_type": "writer",
+        "position": 1
+      }
+    ]
   }
 ]

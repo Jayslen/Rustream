@@ -1,0 +1,154 @@
+---
+import Layout from "../../layouts/Layout.astro";
+import PosterCard from "../../components/PosterCard.astro";
+import {
+    browsePath,
+    catalog,
+    getTitleFilter,
+    kindLabel,
+    titleFilters,
+} from "../../../catalog";
+
+import "../../styles/titles_catalog.css";
+
+export const prerender = false;
+
+const filter = getTitleFilter(Astro.url.searchParams.get("type"));
+const query = (Astro.url.searchParams.get("q") ?? "").trim();
+const search = query.toLowerCase();
+const savedIds: string[] = [];
+
+const titles = catalog.filter((title) => {
+    const inFilter =
+        filter === "all" ||
+        (filter === "saved"
+            ? savedIds.includes(title.id)
+            : title.media_type === filter);
+    const genres = title.genres?.map((genre) => genre.name).join(" ") ?? "";
+    const searchable = `${title.title} ${genres} ${title.release_year} ${kindLabel[title.media_type]}`;
+
+    return inFilter && searchable.toLowerCase().includes(search);
+});
+
+const activeLabel =
+    titleFilters.find((item) => item.value === filter)?.label ?? "All titles";
+---
+
+<Layout>
+    <main class="titles-page" aria-labelledby="catalog-heading">
+        <div class="titles-page__container">
+            <header class="titles-page__intro">
+                <p class="titles-page__eyebrow">
+                    <span
+                        aria-hidden="true"
+                        class="titles-page__eyebrow-line"
+                    ></span>
+                    Your library
+                </p>
+                <h1 id="catalog-heading" class="titles-page__title">
+                    {filter === "all" ? (
+                        <>
+                            Browse{" "}
+                            <em class="titles-page__title-accent">titles.</em>
+                        </>
+                    ) : (
+                        activeLabel
+                    )}
+                </h1>
+                <p class="titles-page__description">
+                    {filter === "saved"
+                        ? "The movies and series you've saved while browsing."
+                        : "Explore the stories behind the movies and series on Ruststream."}
+                </p>
+            </header>
+
+            <section class="titles-page__toolbar" aria-label="Catalog controls">
+                <nav class="titles-page__filters" aria-label="Filter titles">
+                    {titleFilters.map(({ value, label }) => (
+                        <a
+                            href={browsePath(value, query)}
+                            aria-current={filter === value ? "page" : undefined}
+                            class:list={[
+                                "titles-page__filter",
+                                filter === value &&
+                                    "titles-page__filter--active",
+                            ]}
+                        >
+                            {label}
+                        </a>
+                    ))}
+                </nav>
+
+                <form
+                    class="titles-page__search"
+                    action={browsePath()}
+                    method="get"
+                    role="search"
+                >
+                    {filter !== "all" && (
+                        <input type="hidden" name="type" value={filter} />
+                    )}
+                    <label class="titles-page__search-label" for="title-search">
+                        Search titles
+                    </label>
+                    <input
+                        id="title-search"
+                        class="titles-page__search-input"
+                        type="search"
+                        name="q"
+                        value={query}
+                        placeholder="Title, genre, or year"
+                    />
+                    <button class="titles-page__search-button" type="submit">
+                        Search
+                    </button>
+                </form>
+
+                <div
+                    class="titles-page__results"
+                    role="status"
+                    aria-live="polite"
+                >
+                    <p>
+                        {titles.length}{" "}
+                        {titles.length === 1 ? "title" : "titles"}
+                        {query && <> for “{query}”</>}
+                    </p>
+                    {query && (
+                        <a class="titles-page__clear" href={browsePath(filter)}>
+                            Clear search
+                        </a>
+                    )}
+                </div>
+            </section>
+
+            {titles.length > 0 ? (
+                <section
+                    class="titles-page__grid"
+                    aria-label={`${activeLabel} catalog`}
+                >
+                    {titles.map((title) => (
+                        <PosterCard title={title} portrait />
+                    ))}
+                </section>
+            ) : (
+                <section
+                    class="titles-page__empty"
+                    aria-labelledby="empty-heading"
+                >
+                    <h2 id="empty-heading" class="titles-page__empty-title">
+                        {query ? "No matching titles" : "Your list is empty"}
+                    </h2>
+                    <p class="titles-page__empty-description">
+                        {query
+                            ? "Try another title, genre, or year."
+                            : "Use the plus icon on any title to add it here."}
+                    </p>
+                    <a class="titles-page__empty-link" href={browsePath()}>
+                        Browse all titles
+                    </a>
+                </section>
+            )}
+        </div>
+    </main>
+</Layout>

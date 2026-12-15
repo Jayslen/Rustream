@@ -1,17 +1,19 @@
 ---
 import "../styles/header.css";
 
-const pathname = Astro.url.pathname;
+const pathURL = Astro.url;
+const pathname = pathURL.pathname + pathURL.search;
 const navItems = [
     { name: "Home", path: "/", active: true },
+    { name: "Titles", path: "/titles", active: true },
     {
         name: "Movies",
-        path: "#",
+        path: "/titles?type=movies",
         active: false,
     },
     {
         name: "Series",
-        path: "",
+        path: "/titles?type=Series",
         active: false,
     },
 ];
@@ -35,7 +37,7 @@ const navItems = [
             {navItems.map(({ name, path, active }) => (
                 <a
                     href={path}
-                    aria-current={active ? "page" : undefined}
+                    aria-current={pathname === path ? "page" : undefined}
                     class={`header__link ${name === "Home" ? "header__link--home" : ""}`}
                 >
                     {name}

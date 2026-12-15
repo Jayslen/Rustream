@@ -1,0 +1,217 @@
+---
+import Layout from "../../layouts/Layout.astro";
+import Icon from "../../components/Icon.astro";
+import PosterCard from "../../components/PosterCard.astro";
+import {
+    browsePath,
+    catalog,
+    kindLabel,
+    titlePath,
+    watchPath,
+} from "../../../catalog";
+
+import "../../styles/title_detail.css";
+
+export const prerender = false;
+
+const title = catalog.find((item) => item.id === Astro.params.title);
+if (!title) Astro.response.status = 404;
+
+const apiBaseUrl = import.meta.env.PUBLIC_API?.replace(/\/$/, "") ?? "";
+const imageUrl = (imageId: string) => `${apiBaseUrl}/images/${imageId}`;
+const poster = title?.images?.find((image) => image.image_type === "poster");
+const cover =
+    title?.images?.find((image) => image.image_type === "cover") ?? poster;
+const related = title
+    ? catalog
+          .filter(
+              (item) =>
+                  item.media_type === title.media_type && item.id !== title.id,
+          )
+          .slice(0, 4)
+    : [];
+const typeGroup = title?.media_type === "movie" ? "movies" : "series";
+---
+
+<Layout>
+    {!title ? (
+        <main
+            class="title-detail__not-found"
+            aria-labelledby="not-found-heading"
+        >
+            <p class="title-detail__eyebrow">Ruststream catalog</p>
+            <h1 id="not-found-heading" class="title-detail__not-found-title">
+                Title not found
+            </h1>
+            <p class="title-detail__not-found-description">
+                This title isn’t in the catalog. Browse to find another movie or
+                series.
+            </p>
+            <a
+                class="title-detail__button title-detail__button--primary"
+                href={browsePath()}
+            >
+                Browse titles
+            </a>
+        </main>
+    ) : (
+        <>
+            <main class="title-detail" aria-labelledby="title-heading">
+                <div class="title-detail__backdrop" aria-hidden="true">
+                    {cover && (
+                        <img
+                            src={imageUrl(cover.id)}
+                            alt=""
+                            fetchpriority="high"
+                            class="title-detail__backdrop-image"
+                        />
+                    )}
+                    <span class="title-detail__backdrop-gradient title-detail__backdrop-gradient--bottom"></span>
+                    <span class="title-detail__backdrop-gradient title-detail__backdrop-gradient--side"></span>
+                </div>
+
+                <div class="title-detail__container">
+                    <a class="title-detail__back-link" href={browsePath()}>
+                        <Icon class="title-detail__back-icon">
+                            <path d="M19 12H5m6-6-6 6 6 6" />
+                        </Icon>
+                        Back to titles
+                    </a>
+
+                    <section
+                        class="title-detail__overview"
+                        aria-labelledby="title-heading"
+                    >
+                        <figure class="title-detail__poster">
+                            {poster ? (
+                                <img
+                                    src={imageUrl(poster.id)}
+                                    alt={`${title.title} poster`}
+                                    fetchpriority="high"
+                                    class="title-detail__poster-image"
+                                />
+                            ) : (
+                                <figcaption class="title-detail__poster-empty">
+                                    Poster unavailable
+                                </figcaption>
+                            )}
+                        </figure>
+
+                        <div class="title-detail__content">
+                            <p class="title-detail__eyebrow">
+                                <span
+                                    aria-hidden="true"
+                                    class="title-detail__eyebrow-line"
+                                ></span>
+                                {kindLabel[title.media_type]}
+                            </p>
+                            <h1 id="title-heading" class="title-detail__title">
+                                {title.title}
+                            </h1>
+
+                            <ul
+                                class="title-detail__metadata"
+                                aria-label="Title information"
+                            >
+                                <li>{title.release_year}</li>
+                                <li>{kindLabel[title.media_type]}</li>
+                                {title.genres?.map((genre) => (
+                                    <li>{genre.name}</li>
+                                ))}
+                            </ul>
+
+                            {title.plot && (
+                                <p class="title-detail__plot">{title.plot}</p>
+                            )}
+
+                            {title.credits && title.credits.length > 0 && (
+                                <section
+                                    class="title-detail__credits"
+                                    aria-label="Credits"
+                                >
+                                    <h2 class="title-detail__credits-heading">
+                                        Cast and crew
+                                    </h2>
+                                    <ul class="title-detail__credits-list">
+                                        {title.credits.map((credit) => (
+                                            <li class="title-detail__credit">
+                                                <span class="title-detail__credit-name">
+                                                    {credit.name}
+                                                </span>
+                                                <span class="title-detail__credit-type">
+                                                    {credit.credit_type}
+                                                </span>
+                                            </li>
+                                        ))}
+                                    </ul>
+                                </section>
+                            )}
+
+                            <nav
+                                class="title-detail__actions"
+                                aria-label="Title actions"
+                            >
+                                <a
+                                    href={watchPath(title)}
+                                    class="title-detail__button title-detail__button--primary"
+                                >
+                                    <Icon class="title-detail__button-icon">
+                                        <path
+                                            d="M8 5v14l12-7Z"
+                                            fill="currentColor"
+                                            stroke="none"
+                                        />
+                                    </Icon>
+                                    Watch
+                                </a>
+                                <a
+                                    href={browsePath(title.media_type)}
+                                    class="title-detail__button title-detail__button--secondary"
+                                >
+                                    Browse {typeGroup}
+                                </a>
+                            </nav>
+                        </div>
+                    </section>
+                </div>
+            </main>
+
+            {related.length > 0 && (
+                <section
+                    class="title-detail__related"
+                    aria-labelledby="related-heading"
+                >
+                    <header class="title-detail__related-header">
+                        <div>
+                            <p class="title-detail__related-eyebrow">
+                                From the catalog
+                            </p>
+                            <h2
+                                id="related-heading"
+                                class="title-detail__related-title"
+                            >
+                                More {typeGroup} to explore
+                            </h2>
+                        </div>
+                        <a
+                            href={browsePath(title.media_type)}
+                            class="title-detail__related-link"
+                        >
+                            All {typeGroup}
+                            <Icon class="title-detail__related-icon">
+                                <path d="m9 18 6-6-6-6" />
+                            </Icon>
+                        </a>
+                    </header>
+                    <ul class="title-detail__related-grid">
+                        {related.map((item) => (
+                            <li class="title-detail__related-item">
+                                <PosterCard title={item} portrait />
+                            </li>
+                        ))}
+                    </ul>
+                </section>
+            )}
+        </>
+    )}
+</Layout>
