@@ -1,28 +1,20 @@
 ---
 import Layout from "../layouts/Layout.astro";
-import { recently_added as recently, titlePath, trending } from "../../catalog";
 import PosterCard from "../components/PosterCard.astro";
 import Icon from "../components/Icon.astro";
-
+import { titlePath, splitTitle } from "../scripts/catalog";
+import Api from "../scripts/api";
 import "../styles/hero_section.css";
 import "../styles/titles_section.css";
 
-function splitTitle(name: string): string[] {
-    const words = name.split(" ");
-
-    if (words[0].length < 8) {
-        return [name];
-    }
-
-    const middle = Math.ceil(words.length / 2);
-
-    return [words.slice(0, middle).join(" "), words.slice(middle).join(" ")];
-}
+const titles = await Api.getTitles(10, 0);
+const recently = await Api.getRandomTitle();
 
 const nameParts = splitTitle(recently.title);
 const heroPoster = recently.images?.find(
-    (image) => image.image_type === "poster",
+    (image) => image.image_type === "cover",
 );
+
 const apiBaseUrl = import.meta.env.PUBLIC_API?.replace(/\/$/, "");
 const img_hero = heroPoster ? `${apiBaseUrl}/images/${heroPoster.id}` : "";
 ---
@@ -61,7 +53,7 @@ const img_hero = heroPoster ? `${apiBaseUrl}/images/${heroPoster.id}` : "";
                     <li class="hero__rating">{recently.media_type}</li>
                 </ul>
 
-                <p class="hero__description">{recently.plot}</p>
+                <p class="hero__description">{recently?.plot}</p>
 
                 <footer class="hero__actions">
                     <a
@@ -115,7 +107,7 @@ const img_hero = heroPoster ? `${apiBaseUrl}/images/${heroPoster.id}` : "";
         </header>
 
         <section class="library-section__grid">
-            {trending.map((title, index) => (
+            {titles.map((title, index) => (
                 <div class="library-section__item">
                     <span aria-hidden="true" class="library-section__number">
                         {index + 1}

@@ -2,34 +2,19 @@
 import Layout from "../../layouts/Layout.astro";
 import Icon from "../../components/Icon.astro";
 import PosterCard from "../../components/PosterCard.astro";
-import {
-    browsePath,
-    catalog,
-    kindLabel,
-    titlePath,
-    watchPath,
-} from "../../../catalog";
-
+import { browsePath, kindLabel, watchPath } from "../../scripts/catalog";
+import Api from "../../scripts/api";
 import "../../styles/title_detail.css";
 
 export const prerender = false;
+const titleId = Astro.params.title;
 
-const title = catalog.find((item) => item.id === Astro.params.title);
-if (!title) Astro.response.status = 404;
+if (!titleId) Astro.response.status = 404;
+const title = await Api.getTitle(titleId as string);
 
-const apiBaseUrl = import.meta.env.PUBLIC_API?.replace(/\/$/, "") ?? "";
-const imageUrl = (imageId: string) => `${apiBaseUrl}/images/${imageId}`;
 const poster = title?.images?.find((image) => image.image_type === "poster");
-const cover =
-    title?.images?.find((image) => image.image_type === "cover") ?? poster;
-const related = title
-    ? catalog
-          .filter(
-              (item) =>
-                  item.media_type === title.media_type && item.id !== title.id,
-          )
-          .slice(0, 4)
-    : [];
+const cover = title?.images?.find((image) => image.image_type === "cover");
+const moreTitles = await Api.getTitles(4);
 const typeGroup = title?.media_type === "movie" ? "movies" : "series";
 ---
 
@@ -60,7 +45,7 @@ const typeGroup = title?.media_type === "movie" ? "movies" : "series";
                 <div class="title-detail__backdrop" aria-hidden="true">
                     {cover && (
                         <img
-                            src={imageUrl(cover.id)}
+                            src={Api.getImageUrl(cover.id)}
                             alt=""
                             fetchpriority="high"
                             class="title-detail__backdrop-image"
@@ -85,7 +70,7 @@ const typeGroup = title?.media_type === "movie" ? "movies" : "series";
                         <figure class="title-detail__poster">
                             {poster ? (
                                 <img
-                                    src={imageUrl(poster.id)}
+                                    src={Api.getImageUrl(poster.id)}
                                     alt={`${title.title} poster`}
                                     fetchpriority="high"
                                     class="title-detail__poster-image"
@@ -176,7 +161,7 @@ const typeGroup = title?.media_type === "movie" ? "movies" : "series";
                 </div>
             </main>
 
-            {related.length > 0 && (
+            {moreTitles.length > 0 && (
                 <section
                     class="title-detail__related"
                     aria-labelledby="related-heading"
@@ -204,7 +189,7 @@ const typeGroup = title?.media_type === "movie" ? "movies" : "series";
                         </a>
                     </header>
                     <ul class="title-detail__related-grid">
-                        {related.map((item) => (
+                        {moreTitles.map((item) => (
                             <li class="title-detail__related-item">
                                 <PosterCard title={item} portrait />
                             </li>

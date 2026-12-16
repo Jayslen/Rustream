@@ -3,32 +3,19 @@ import Layout from "../../layouts/Layout.astro";
 import PosterCard from "../../components/PosterCard.astro";
 import {
     browsePath,
-    catalog,
     getTitleFilter,
-    kindLabel,
     titleFilters,
-} from "../../../catalog";
-
+} from "../../scripts/catalog";
+import Api from "../../scripts/api";
 import "../../styles/titles_catalog.css";
 
 export const prerender = false;
 
 const filter = getTitleFilter(Astro.url.searchParams.get("type"));
 const query = (Astro.url.searchParams.get("q") ?? "").trim();
-const search = query.toLowerCase();
-const savedIds: string[] = [];
+// const search = query.toLowerCase();
 
-const titles = catalog.filter((title) => {
-    const inFilter =
-        filter === "all" ||
-        (filter === "saved"
-            ? savedIds.includes(title.id)
-            : title.media_type === filter);
-    const genres = title.genres?.map((genre) => genre.name).join(" ") ?? "";
-    const searchable = `${title.title} ${genres} ${title.release_year} ${kindLabel[title.media_type]}`;
-
-    return inFilter && searchable.toLowerCase().includes(search);
-});
+const titles = await Api.getTitles(undefined, undefined, filter);
 
 const activeLabel =
     titleFilters.find((item) => item.value === filter)?.label ?? "All titles";
@@ -55,11 +42,6 @@ const activeLabel =
                         activeLabel
                     )}
                 </h1>
-                <p class="titles-page__description">
-                    {filter === "saved"
-                        ? "The movies and series you've saved while browsing."
-                        : "Explore the stories behind the movies and series on Ruststream."}
-                </p>
             </header>
 
             <section class="titles-page__toolbar" aria-label="Catalog controls">
@@ -79,7 +61,7 @@ const activeLabel =
                     ))}
                 </nav>
 
-                <form
+                <!-- <form
                     class="titles-page__search"
                     action={browsePath()}
                     method="get"
@@ -102,9 +84,9 @@ const activeLabel =
                     <button class="titles-page__search-button" type="submit">
                         Search
                     </button>
-                </form>
+                </form> -->
 
-                <div
+                <!-- <div
                     class="titles-page__results"
                     role="status"
                     aria-live="polite"
@@ -119,7 +101,7 @@ const activeLabel =
                             Clear search
                         </a>
                     )}
-                </div>
+                </div> -->
             </section>
 
             {titles.length > 0 ? (
