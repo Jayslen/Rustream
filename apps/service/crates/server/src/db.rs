@@ -1,7 +1,7 @@
 use std::collections::HashMap;
 
 use crate::routes::{Credit, Genre, ImageType, ShortTitle, Title, TitleImages};
-use library::get_config;
+use library::{get_config, structs::MediaType};
 use r2d2::Pool;
 use r2d2_sqlite::SqliteConnectionManager;
 use serde::Deserialize;
@@ -50,10 +50,22 @@ impl Database {
         Ok(media_file)
     }
 
-    pub fn get_titles(&self, limit: u32, offset: u32) -> Result<Vec<ShortTitle>, DatabaseError> {
+    pub fn get_titles(
+        &self,
+        limit: u32,
+        offset: u32,
+        media_type: Option<MediaType>,
+    ) -> Result<Vec<ShortTitle>, DatabaseError> {
         let conn = self.pool.get()?;
-        let mut stmt =
-            conn.prepare("SELECT id, title, type, release_year FROM titles LIMIT ? OFFSET ?")?;
+        let media_type_filter = match media_type {
+            Some(MediaType::Movie) => "WHERE type = 'movie'",
+            Some(MediaType::Series) => "WHERE type = 'series'",
+            None => "",
+        };
+        let mut stmt = conn.prepare(&format!(
+            "SELECT id, title, type, release_year FROM titles {} LIMIT ? OFFSET ?",
+            media_type_filter
+        ))?;
         let titles = stmt
             .query_map(rusqlite::params![limit, offset], |row| {
                 Ok(ShortTitle {
@@ -89,25 +101,24 @@ impl Database {
         Ok(title)
     }
 
-    pub fn get_genres(&self, title_id: &String) -> Result<Vec<Genre>, DatabaseError> {
+    pub fn get_random_title(&self) -> Result<Title, DatabaseError> {
         let conn = self.pool.get()?;
         let mut stmt = conn.prepare(
-            "SELECT g.id, g.name
-             FROM genres AS g
-             JOIN title_genres AS tg ON tg.genre_id = g.id
-             WHERE tg.title_id = ?
-             ORDER BY tg.position, g.name",
+            "SELECT id, title, type, plot, release_year FROM titles ORDER BY RANDOM() LIMIT 1",
         )?;
-        let genres = stmt
-            .query_map([title_id], |row| {
-                Ok(Genre {
-                    id: row.get(0)?,
-                    name: row.get(1)?,
-                })
-            })?
-            .collect::<Result<Vec<Genre>, r2d2_sqlite::rusqlite::Error>>()
-            .map_err(DatabaseError::from)?;
-        Ok(genres)
+        let title = stmt.query_row([], |row| {
+            Ok(Title {
+                id: row.get(0)?,
+                title: row.get(1)?,
+                media_type: row.get(2)?,
+                plot: row.get(3)?,
+                release_year: row.get(4)?,
+                images: None,
+                genres: None,
+                credits: None,
+            })
+        })?;
+        Ok(title)
     }
 
     pub fn get_credits(&self, title_id: &String) -> Result<Vec<Credit>, DatabaseError> {
@@ -133,51 +144,90 @@ impl Database {
         Ok(credits)
     }
 
-    pub fn get_images(
+    pub fn get_title_images(
         &self,
-        title_id: &String,
-        limit: Option<i8>,
+        title_ids: &[&String],
         image_type: Option<ImageType>,
-    ) -> Result<Vec<TitleImages>, DatabaseError> {
+        limit: Option<u32>,
+        random: bool,
+    ) -> Result<HashMap<String, Vec<TitleImages>>, DatabaseError> {
+        if title_ids.is_empty() || limit == Some(0) {
+            return Ok(HashMap::new());
+        }
+
         let conn = self.pool.get()?;
+        let placeholders = vec!["?"; title_ids.len()].join(", ");
+        let order_by = if random {
+            "RANDOM()"
+        } else {
+            "ti.is_primary DESC, ti.position, ti.created_at"
+        };
+        let query = format!(
+            "SELECT title_id, id, path, image_type
+             FROM (
+                 SELECT
+                     ti.title_id,
+                     i.id,
+                     i.path,
+                     ti.image_type,
+                     ROW_NUMBER() OVER (
+                         PARTITION BY ti.title_id
+                         ORDER BY {order_by}
+                     ) AS image_rank
+                 FROM title_images AS ti
+                 JOIN images AS i ON i.id = ti.image_id
+                 WHERE ti.title_id IN ({placeholders})
+                   AND (? IS NULL OR ti.image_type = ?)
+             )
+             WHERE (? IS NULL OR image_rank <= ?)
+             ORDER BY title_id, image_rank"
+        );
+
         let image_type_param = parse_image_type_param(&image_type);
-        let limit = limit.unwrap_or(-1);
+        let mut params = title_ids
+            .iter()
+            .map(|title_id| rusqlite::types::Value::Text((*title_id).clone()))
+            .collect::<Vec<_>>();
+        let type_param = image_type_param
+            .map(|value| rusqlite::types::Value::Text(value.to_string()))
+            .unwrap_or(rusqlite::types::Value::Null);
+        let limit_param = limit
+            .map(|value| rusqlite::types::Value::Integer(value as i64))
+            .unwrap_or(rusqlite::types::Value::Null);
+        params.extend([
+            type_param.clone(),
+            type_param,
+            limit_param.clone(),
+            limit_param,
+        ]);
 
-        let mut smt = conn.prepare(
-            "SELECT
-                    i.id,
-                    i.path,
-                    ti.image_type
-                FROM title_images AS ti
-                JOIN images AS i ON i.id = ti.image_id
-                WHERE ti.title_id = ?
-                    AND (? IS NULL OR ti.image_type = ?)
-                LIMIT ?",
-        )?;
-
-        let images = smt
-            .query_map(
-                rusqlite::params![title_id, image_type_param, image_type_param, limit],
-                |row| {
-                    Ok(TitleImages {
-                        id: row.get(0)?,
-                        path: row.get(1)?,
-                        image_type: row.get(2)?,
-                    })
+        let mut stmt = conn.prepare(&query)?;
+        let rows = stmt.query_map(rusqlite::params_from_iter(params), |row| {
+            Ok((
+                row.get::<_, String>(0)?,
+                TitleImages {
+                    id: row.get(1)?,
+                    path: row.get(2)?,
+                    image_type: row.get(3)?,
                 },
-            )?
-            .collect::<Result<Vec<TitleImages>, r2d2_sqlite::rusqlite::Error>>()
-            .map_err(DatabaseError::from)?;
+            ))
+        })?;
 
-        Ok(images)
+        let mut images_by_title: HashMap<String, Vec<TitleImages>> = HashMap::new();
+        for row in rows {
+            let (title_id, image) = row?;
+            images_by_title.entry(title_id).or_default().push(image);
+        }
+
+        Ok(images_by_title)
     }
 
     pub fn get_title_genres(
         &self,
         title_ids: &[&String],
-        limit: u32,
+        limit: Option<u32>,
     ) -> Result<HashMap<String, Vec<Genre>>, DatabaseError> {
-        if title_ids.is_empty() || limit == 0 {
+        if title_ids.is_empty() || limit == Some(0) {
             return Ok(HashMap::new());
         }
 
@@ -198,17 +248,17 @@ impl Database {
                  JOIN genres AS g ON g.id = tg.genre_id
                  WHERE tg.title_id IN ({})
              )
-             WHERE genre_rank <= ?
+             WHERE (? IS NULL OR genre_rank <= ?)
              ORDER BY title_id, genre_rank",
             placeholders
         );
 
         let mut stmt = conn.prepare(&query)?;
-        let mut params = rusqlite::params_from_iter(
+        let params = rusqlite::params_from_iter(
             title_ids
                 .iter()
                 .map(|title_id| *title_id as &dyn rusqlite::ToSql)
-                .chain(std::iter::once(&limit as &dyn rusqlite::ToSql)),
+                .chain(std::iter::repeat(&limit as &dyn rusqlite::ToSql).take(2)),
         );
         let rows = stmt.query_map(params, |row| {
             Ok((
@@ -227,61 +277,6 @@ impl Database {
         }
 
         Ok(genres_by_title)
-    }
-
-    // TODO: Implement filter to get cover or poster
-    pub fn get_title_posters(
-        &self,
-        title_ids: &[&String],
-        // image_type: Option<ImageType>,
-    ) -> Result<HashMap<String, TitleImages>, DatabaseError> {
-        if title_ids.is_empty() {
-            return Ok(HashMap::new());
-        }
-        // let image_type_param = parse_image_type_param(&image_type);
-        let conn = self.pool.get()?;
-
-        let placeholders = vec!["?"; title_ids.len()].join(", ");
-
-        let query = format!(
-            "SELECT title_id, id, path, image_type
-            FROM (
-                SELECT
-                    ti.title_id,
-                    i.id,
-                    i.path,
-                    ti.image_type,
-                    ti.is_primary
-                FROM title_images AS ti
-                JOIN images AS i ON i.id = ti.image_id
-                WHERE ti.title_id IN ({})
-                    AND ti.image_type = 'poster'
-            )
-            WHERE is_primary = 1",
-            placeholders
-        );
-
-        let mut stmt = conn.prepare(&query)?;
-
-        let rows = stmt.query_map(rusqlite::params_from_iter(title_ids), |row| {
-            Ok((
-                row.get::<_, String>(0)?,
-                TitleImages {
-                    id: row.get(1)?,
-                    path: row.get(2)?,
-                    image_type: row.get(3)?,
-                },
-            ))
-        })?;
-
-        let mut covers = HashMap::new();
-
-        for row in rows {
-            let (title_id, image) = row?;
-            covers.insert(title_id, image);
-        }
-
-        Ok(covers)
     }
 }
 

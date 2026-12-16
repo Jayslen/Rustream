@@ -41,14 +41,12 @@ pub enum MediaType {
     Series,
 }
 
-impl FromStr for MediaType {
-    type Err = String;
-
-    fn from_str(value: &str) -> Result<Self, Self::Err> {
+impl MediaType {
+    pub fn from_str(value: &str) -> Option<Self> {
         match value.to_lowercase().as_str() {
-            "movie" => Ok(MediaType::Movie),
-            "series" => Ok(MediaType::Series),
-            _ => Err(format!("Invalid media type: {value}")),
+            "movie" => Some(MediaType::Movie),
+            "series" => Some(MediaType::Series),
+            _ => None,
         }
     }
 }

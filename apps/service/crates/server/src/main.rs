@@ -15,7 +15,8 @@ async fn main() {
         .route("/images/{image_id}", routing::get(images::get_image))
         .route("/watch/{title_id}", routing::get(stream::watch_route))
         .route("/titles", routing::get(titles::get_titles))
-        .route("/title/{title_i}", routing::get(titles::get_title))
+        .route("/titles/{title_id}", routing::get(titles::get_title))
+        .route("/titles/random", routing::get(titles::get_random_title))
         .route(
             "/metadata/{title_id}",
             routing::head(stream::metadata_title_route),
