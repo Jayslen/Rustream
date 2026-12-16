@@ -4,7 +4,6 @@ import Icon from "../components/Icon.astro";
 import type { ShortTitle } from "../scripts/types";
 
 import "../styles/poster_card.css";
-import { fade, slide } from "astro:transitions";
 
 interface Props {
     title: ShortTitle;
@@ -23,6 +22,8 @@ const { title, portrait, isSaved } = Astro.props;
                     ? "poster-card__stack--portrait"
                     : "poster-card__stack--landscape",
             ]}
+
+            transition:name={`poster-${title.id}`}
         >
             {title.images
                 ?.filter((image) => image.image_type === "poster")

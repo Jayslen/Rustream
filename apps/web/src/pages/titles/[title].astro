@@ -15,6 +15,9 @@ const title = await Api.getTitle(titleId as string);
 const poster = title?.images?.find((image) => image.image_type === "poster");
 const cover = title?.images?.find((image) => image.image_type === "cover");
 const moreTitles = await Api.getTitles(4);
+const relatedTitles = title
+    ? moreTitles.filter((candidate) => candidate.id !== title.id).slice(0, 4)
+    : [];
 const typeGroup = title?.media_type === "movie" ? "movies" : "series";
 ---
 
@@ -74,6 +77,7 @@ const typeGroup = title?.media_type === "movie" ? "movies" : "series";
                                     alt={`${title.title} poster`}
                                     fetchpriority="high"
                                     class="title-detail__poster-image"
+                                    transition:name={`poster-${title.id}`}
                                 />
                             ) : (
                                 <figcaption class="title-detail__poster-empty">
@@ -161,7 +165,7 @@ const typeGroup = title?.media_type === "movie" ? "movies" : "series";
                 </div>
             </main>
 
-            {moreTitles.length > 0 && (
+            {relatedTitles.length > 0 && (
                 <section
                     class="title-detail__related"
                     aria-labelledby="related-heading"
@@ -189,7 +193,7 @@ const typeGroup = title?.media_type === "movie" ? "movies" : "series";
                         </a>
                     </header>
                     <ul class="title-detail__related-grid">
-                        {moreTitles.map((item) => (
+                        {relatedTitles.map((item) => (
                             <li class="title-detail__related-item">
                                 <PosterCard title={item} portrait />
                             </li>
