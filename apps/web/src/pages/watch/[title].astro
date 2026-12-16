@@ -1,0 +1,404 @@
+---
+import Layout from "../../layouts/Layout.astro";
+import Icon from "../../components/Icon.astro";
+import Api from "../../scripts/api";
+import { browsePath, titlePath } from "../../scripts/catalog";
+import "../../styles/watch_page.css";
+
+export const prerender = false;
+
+const titleId = Astro.params.title;
+const title = titleId ? await Api.getTitle(titleId) : null;
+if (!title) Astro.response.status = 404;
+
+const heading = title?.title ?? "Video unavailable";
+const artworkImage =
+    title?.images?.find((image) => image.image_type === "cover") ??
+    title?.images?.find((image) => image.image_type === "poster");
+const artwork = artworkImage ? Api.getImageUrl(artworkImage.id) : undefined;
+const backHref = title ? titlePath(title) : browsePath();
+const backLabel = title ? "Back to title" : "Browse titles";
+const apiBaseUrl = import.meta.env.PUBLIC_API?.replace(/\/$/, "");
+const streamUrl =
+    title && apiBaseUrl
+        ? `${apiBaseUrl}/watch/${encodeURIComponent(title.id)}`
+        : undefined;
+---
+
+<Layout showHeader={false}>
+    <main class="watch-page" aria-labelledby="watch-heading">
+        <section
+            class="watch-player"
+            data-watch-player
+            aria-label={`Media player for ${heading}`}
+        >
+            <header class="watch-player__header">
+                <a
+                    class="watch-player__back"
+                    href={backHref}
+                    aria-label={backLabel}
+                >
+                    <Icon class="watch-player__back-icon">
+                        <path d="M19 12H5m6-6-6 6 6 6" />
+                    </Icon>
+                </a>
+                <div class="watch-player__heading">
+                    <p class="watch-player__brand">Your Library</p>
+                    <h1 id="watch-heading" class="watch-player__title">
+                        {heading}
+                    </h1>
+                </div>
+            </header>
+
+            {streamUrl ? (
+                <>
+                    <video
+                        class="watch-player__video"
+                        data-watch-video
+                        playsinline
+                        preload="metadata"
+                        poster={artwork}
+                        aria-label={`Watch ${heading}`}
+                    >
+                        <source src={streamUrl} type="video/mp4" />
+                        Your browser does not support HTML video playback.
+                    </video>
+
+                    <button
+                        class="watch-player__center-play"
+                        data-watch-action="toggle-play"
+                        type="button"
+                        aria-label={`Play ${heading}`}
+                    >
+                        <Icon class="watch-player__center-play-icon">
+                            <path
+                                d="M8 5v14l12-7Z"
+                                fill="currentColor"
+                                stroke="none"
+                            />
+                        </Icon>
+                    </button>
+
+                    <footer
+                        class="watch-player__controls"
+                        aria-label="Playback controls"
+                    >
+                        <label
+                            class="watch-player__seek-label"
+                            for="watch-seek"
+                        >
+                            Seek
+                        </label>
+                        <input
+                            class="watch-player__seek"
+                            data-watch-seek
+                            id="watch-seek"
+                            type="range"
+                            min="0"
+                            max="1000"
+                            value="0"
+                            step="1"
+                            aria-label="Seek video"
+                        />
+                        <div class="watch-player__control-row">
+                            <div class="watch-player__control-group">
+                                <button
+                                    class="watch-player__control"
+                                    data-watch-action="toggle-play"
+                                    type="button"
+                                    aria-label={`Play ${heading}`}
+                                >
+                                    <Icon class="watch-player__control-icon">
+                                        <path
+                                            class="watch-player__play-glyph"
+                                            d="M8 5v14l12-7Z"
+                                            fill="currentColor"
+                                            stroke="none"
+                                        />
+                                        <path
+                                            class="watch-player__pause-glyph"
+                                            d="M7 5h4v14H7zm6 0h4v14h-4z"
+                                            fill="currentColor"
+                                            stroke="none"
+                                        />
+                                    </Icon>
+                                </button>
+                                <button
+                                    class="watch-player__control"
+                                    data-watch-action="toggle-mute"
+                                    type="button"
+                                    aria-label="Mute"
+                                >
+                                    <Icon class="watch-player__control-icon">
+                                        <path d="M3 9v6h4l5 4V5L7 9H3Zm13 0a4 4 0 0 1 0 6m2-8a7 7 0 0 1 0 10" />
+                                    </Icon>
+                                </button>
+                                <span
+                                    class="watch-player__time"
+                                    data-watch-time
+                                    aria-live="off"
+                                >
+                                    0:00 / --:--
+                                </span>
+                            </div>
+                            <div class="watch-player__control-group">
+                                <button
+                                    class="watch-player__control"
+                                    type="button"
+                                    disabled
+                                    aria-label="Closed captions unavailable"
+                                    title="No captions available"
+                                >
+                                    <Icon class="watch-player__control-icon">
+                                        <rect
+                                            x="2.5"
+                                            y="5.5"
+                                            width="19"
+                                            height="13"
+                                            rx="2"
+                                        />
+                                        <path d="M10 10H7.5v4H10m6.5-4H14v4h2.5" />
+                                    </Icon>
+                                </button>
+                                <button
+                                    class="watch-player__control watch-player__speed"
+                                    data-watch-action="cycle-speed"
+                                    type="button"
+                                    aria-label="Playback speed 1 times"
+                                    title="Change playback speed"
+                                >
+                                    1×
+                                </button>
+                                <button
+                                    class="watch-player__control"
+                                    data-watch-action="fullscreen"
+                                    type="button"
+                                    aria-label="Enter fullscreen"
+                                >
+                                    <Icon class="watch-player__control-icon">
+                                        <path d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5" />
+                                    </Icon>
+                                </button>
+                            </div>
+                        </div>
+                    </footer>
+                    <p
+                        class="watch-player__error"
+                        data-watch-error
+                        role="alert"
+                        hidden
+                    >
+                        Unable to play this video. Check the media file and try
+                        again.
+                    </p>
+                </>
+            ) : (
+                <p class="watch-player__unavailable">
+                    {title
+                        ? "The media service is not configured."
+                        : "This title could not be found."}
+                </p>
+            )}
+        </section>
+    </main>
+</Layout>
+
+<script>
+    function setupWatchPlayer() {
+        document
+            .querySelectorAll<HTMLElement>("[data-watch-player]")
+            .forEach((player) => {
+                console.log("Initializing watch player", player);
+                if (player.dataset.initialized === "true") return;
+                player.dataset.initialized = "true";
+
+                const video =
+                    player.querySelector<HTMLVideoElement>(
+                        "[data-watch-video]",
+                    );
+                const seek =
+                    player.querySelector<HTMLInputElement>("[data-watch-seek]");
+                const time =
+                    player.querySelector<HTMLElement>("[data-watch-time]");
+                const error =
+                    player.querySelector<HTMLElement>("[data-watch-error]");
+                const playButtons = player.querySelectorAll<HTMLButtonElement>(
+                    '[data-watch-action="toggle-play"]',
+                );
+                const muteButton = player.querySelector<HTMLButtonElement>(
+                    '[data-watch-action="toggle-mute"]',
+                );
+                const speedButton = player.querySelector<HTMLButtonElement>(
+                    '[data-watch-action="cycle-speed"]',
+                );
+                const fullscreenButton =
+                    player.querySelector<HTMLButtonElement>(
+                        '[data-watch-action="fullscreen"]',
+                    );
+
+                if (!video || !seek || !time) return;
+
+                const formatTime = (seconds: number) => {
+                    if (!Number.isFinite(seconds)) return "--:--";
+                    const total = Math.floor(seconds);
+                    const hours = Math.floor(total / 3600);
+                    const minutes = Math.floor((total % 3600) / 60);
+                    const remainder = total % 60;
+                    return hours > 0
+                        ? `${hours}:${String(minutes).padStart(2, "0")}:${String(remainder).padStart(2, "0")}`
+                        : `${minutes}:${String(remainder).padStart(2, "0")}`;
+                };
+
+                let hideControlsTimer: number | undefined;
+                const clearHideControlsTimer = () => {
+                    if (hideControlsTimer !== undefined) {
+                        window.clearTimeout(hideControlsTimer);
+                        hideControlsTimer = undefined;
+                    }
+                };
+                const showControls = () => {
+                    clearHideControlsTimer();
+                    player.classList.remove("watch-player--controls-hidden");
+                    if (document.fullscreenElement === player) {
+                        hideControlsTimer = window.setTimeout(() => {
+                            if (document.fullscreenElement === player) {
+                                player.classList.add(
+                                    "watch-player--controls-hidden",
+                                );
+                            }
+                        }, 2200);
+                    }
+                };
+
+                const updatePlaybackState = () => {
+                    const playing = !video.paused && !video.ended;
+                    player.classList.toggle("watch-player--playing", playing);
+                    showControls();
+                    playButtons.forEach((button) => {
+                        button.setAttribute(
+                            "aria-label",
+                            `${playing ? "Pause" : "Play"} video`,
+                        );
+                    });
+                };
+
+                const updateTime = () => {
+                    const duration = video.duration;
+                    time.textContent = `${formatTime(video.currentTime)} / ${formatTime(duration)}`;
+                    if (Number.isFinite(duration) && duration > 0) {
+                        seek.value = String(
+                            (video.currentTime / duration) * 1000,
+                        );
+                        seek.style.setProperty(
+                            "--seek-progress",
+                            `${Number(seek.value) / 10}%`,
+                        );
+                    }
+                };
+
+                playButtons.forEach((button) => {
+                    button.addEventListener("click", () => {
+                        if (video.paused) {
+                            void video.play().catch(() => {
+                                if (error) error.hidden = false;
+                            });
+                        } else {
+                            video.pause();
+                        }
+                    });
+                });
+
+                muteButton?.addEventListener("click", () => {
+                    video.muted = !video.muted;
+                    muteButton.setAttribute(
+                        "aria-label",
+                        video.muted ? "Unmute" : "Mute",
+                    );
+                });
+
+                seek.addEventListener("input", () => {
+                    if (Number.isFinite(video.duration) && video.duration > 0) {
+                        video.currentTime =
+                            (Number(seek.value) / 1000) * video.duration;
+                        seek.style.setProperty(
+                            "--seek-progress",
+                            `${Number(seek.value) / 10}%`,
+                        );
+                    }
+                });
+
+                const speeds = [1, 1.25, 1.5, 2];
+                speedButton?.addEventListener("click", () => {
+                    const nextIndex =
+                        (speeds.indexOf(video.playbackRate) + 1) %
+                        speeds.length;
+                    video.playbackRate = speeds[nextIndex];
+                    speedButton.textContent = `${video.playbackRate}×`;
+                    speedButton.setAttribute(
+                        "aria-label",
+                        `Playback speed ${video.playbackRate} times`,
+                    );
+                });
+
+                fullscreenButton?.addEventListener("click", () => {
+                    if (document.fullscreenElement) {
+                        void document.exitFullscreen();
+                        return;
+                    }
+                    void player.requestFullscreen?.();
+                });
+
+                video.addEventListener("click", () => {
+                    if (video.paused) {
+                        void video.play().catch(() => {
+                            if (error) error.hidden = false;
+                        });
+                    } else {
+                        video.pause();
+                    }
+                });
+
+                video.addEventListener("play", updatePlaybackState);
+                video.addEventListener("pause", updatePlaybackState);
+                video.addEventListener("ended", updatePlaybackState);
+                video.addEventListener("timeupdate", updateTime);
+                video.addEventListener("durationchange", updateTime);
+                video.addEventListener("loadedmetadata", updateTime);
+                video.addEventListener("error", () => {
+                    if (error) error.hidden = false;
+                });
+                player.addEventListener("pointermove", showControls);
+                player.addEventListener("pointerdown", showControls);
+                player.addEventListener("keydown", showControls);
+                player.addEventListener("focusin", () => {
+                    clearHideControlsTimer();
+                    player.classList.remove("watch-player--controls-hidden");
+                });
+                player.addEventListener("focusout", showControls);
+                player.addEventListener("fullscreenchange", () => {
+                    const isFullscreen = document.fullscreenElement === player;
+                    player.classList.toggle(
+                        "watch-player--fullscreen",
+                        isFullscreen,
+                    );
+                    fullscreenButton?.setAttribute(
+                        "aria-label",
+                        isFullscreen ? "Exit fullscreen" : "Enter fullscreen",
+                    );
+                    if (isFullscreen) {
+                        showControls();
+                    } else {
+                        clearHideControlsTimer();
+                        player.classList.remove(
+                            "watch-player--controls-hidden",
+                        );
+                    }
+                });
+                updatePlaybackState();
+                updateTime();
+            });
+    }
+
+    setupWatchPlayer();
+    document.addEventListener("astro:page-load", setupWatchPlayer);
+</script>

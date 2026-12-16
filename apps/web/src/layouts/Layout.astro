@@ -2,6 +2,12 @@
 import Header from "../components/Header.astro";
 import { ClientRouter } from "astro:transitions";
 import "../styles/global.css";
+
+interface Props {
+    showHeader?: boolean;
+}
+
+const { showHeader = true } = Astro.props;
 ---
 
 <!doctype html>
@@ -16,7 +22,7 @@ import "../styles/global.css";
         <ClientRouter />
     </head>
     <body>
-        <Header />
+        {showHeader && <Header />}
         <slot />
     </body>
 </html>
